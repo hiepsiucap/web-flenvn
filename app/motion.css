@@ -163,3 +163,9 @@
 
 [data-slot="switch-thumb"][data-checked] { translate: 20px 0; }
 [dir="rtl"] [data-slot="switch-thumb"][data-checked] { translate: -20px 0; }
+
+/* Touch controls stay under the finger; keyboard focus remains visible. */
+@media (hover: none) {
+  [data-slot="button"]:hover { translate: none; transform: none; }
+  [data-slot="button"]:hover svg { scale: 1; }
+}

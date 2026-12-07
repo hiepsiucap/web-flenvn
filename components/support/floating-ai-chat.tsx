@@ -99,16 +99,16 @@ export function FloatingAiChat() {
         overlayClassName="hidden"
         initialFocus={inputRef}
         className={cn(
-          "fixed inset-auto right-4 top-auto left-auto z-40 flex h-[min(30rem,calc(100dvh-11rem-env(safe-area-inset-bottom)))] w-[calc(100vw-2rem)] max-w-sm translate-x-0 translate-y-0 flex-col gap-0 overflow-hidden rounded-2xl border border-border bg-card p-0 shadow-xl shadow-foreground/10 sm:right-6 sm:max-w-sm lg:bottom-24 lg:h-[min(32rem,calc(100dvh-8rem))]",
+          "fixed inset-auto right-4 top-auto left-auto z-40 flex h-[min(30rem,calc(100dvh-11rem-env(safe-area-inset-bottom)))] w-[calc(100vw-2rem)] max-w-sm translate-x-0 translate-y-0 flex-col gap-0 overflow-hidden rounded-2xl border border-border bg-card p-0 shadow-xl shadow-foreground/10 max-sm:inset-x-0 max-sm:top-[var(--mobile-viewport-top,0px)] max-sm:bottom-auto max-sm:h-[var(--mobile-viewport-height,100dvh)] max-sm:max-h-none max-sm:w-full max-sm:max-w-none max-sm:rounded-none sm:right-6 sm:max-w-sm lg:bottom-24 lg:h-[min(32rem,calc(100dvh-8rem))]",
           aboveNavigation ? "bottom-[calc(10rem+env(safe-area-inset-bottom))]" : "bottom-[calc(5.5rem+env(safe-area-inset-bottom))]",
         )}
       >
-        <header className="flex shrink-0 items-center justify-between gap-3 border-b border-border px-4 py-3">
+        <header className="flex shrink-0 items-center justify-between gap-3 border-b border-border px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
           <div>
             <DialogTitle className="text-base font-bold">AI chat</DialogTitle>
             <DialogDescription className="mt-0.5 text-xs font-normal">Your English learning assistant</DialogDescription>
           </div>
-          <DialogClose render={<Button type="button" variant="ghost" size="icon-sm" aria-label="Close AI chat" />}>
+          <DialogClose render={<Button type="button" variant="ghost" size="icon-sm" aria-label="Close AI chat" className="min-h-11 min-w-11" />}>
             <Icon icon={X} />
           </DialogClose>
         </header>
@@ -142,7 +142,7 @@ export function FloatingAiChat() {
             />
           </div>
         ) : null}
-        <form className="flex shrink-0 items-end gap-2 p-3" onSubmit={(event) => { event.preventDefault(); void send(draft); }}>
+        <form className="flex shrink-0 items-end gap-2 border-t border-border p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]" onSubmit={(event) => { event.preventDefault(); void send(draft); }}>
           <Textarea
             ref={inputRef}
             aria-label="Message AI assistant"
@@ -151,7 +151,7 @@ export function FloatingAiChat() {
             maxLength={5000}
             value={draft}
             disabled={sending || Boolean(failed)}
-            className="max-h-28 min-h-10 resize-none rounded-xl"
+            className="max-h-28 min-h-11 resize-none rounded-xl text-base md:text-sm"
             onChange={(event) => setDraft(event.target.value)}
             onKeyDown={(event) => {
               if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
