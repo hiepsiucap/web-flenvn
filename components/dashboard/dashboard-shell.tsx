@@ -3,7 +3,7 @@
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
-import { HomeChatInput } from "@/components/home/home-chat-input";
+import { HomeWordSearch } from "@/components/home/home-word-search";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Text } from "@/components/ui/text";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -150,7 +150,7 @@ export function DashboardShell({
             isImmersive && `overflow-hidden ${IMMERSIVE_DASHBOARD_PADDING}`,
           )}
         >
-          {isHome ? <HomeChatInput compact /> : null}
+          {isHome ? <HomeWordSearch compact /> : null}
           {loadError ? (
             <Alert className="mb-4">
               <AlertTitle>Learning data unavailable</AlertTitle>

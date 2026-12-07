@@ -23,7 +23,7 @@ import {
   Trophy,
 } from "@phosphor-icons/react/ssr";
 
-import { HomeChatInput } from "@/components/home/home-chat-input";
+import { HomeWordSearch } from "@/components/home/home-word-search";
 import { AuthModal } from "@/components/auth/auth-modal";
 import DashboardPage from "@/app/(authenticated)/dashboard/page";
 import { DashboardShell } from "@/components/dashboard/dashboard-shell";
@@ -258,7 +258,7 @@ export function MarketingHome({ showLogin = false }: { showLogin?: boolean }) {
             </Text>
 
             <div className="mt-6">
-              <HomeChatInput inverse />
+              <HomeWordSearch inverse />
             </div>
 
             <div className="mt-7 flex flex-col gap-3 sm:flex-row">
