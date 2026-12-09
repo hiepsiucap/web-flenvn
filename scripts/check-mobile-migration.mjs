@@ -12,9 +12,11 @@ try {
       reducedMotion: "reduce",
     });
     const page = await context.newPage();
+    page.setDefaultTimeout(8000);
     const errors = [];
     const writes = [];
     let failLookup = false;
+    let lookups = 0;
     page.on("pageerror", (error) => errors.push(error.message));
     await page.addInitScript(() =>
       localStorage.setItem("accessToken", "test-token"),
@@ -24,6 +26,7 @@ try {
       const url = new URL(request.url());
       if (request.method() === "POST")
         writes.push({ path: url.pathname, body: request.postDataJSON() });
+      if (url.pathname.endsWith("/words/suggest")) lookups++;
       if (url.pathname.endsWith("/words/suggest") && failLookup) {
         await route.fulfill({
           status: 503,
@@ -35,7 +38,7 @@ try {
       let data = {};
       if (url.pathname.endsWith("/words/suggest"))
         data = {
-          word: "bank",
+          word: url.searchParams.get("word") || "bank",
           pronunciation: "/bæŋk/",
           suggestions: [
             {
@@ -48,6 +51,14 @@ try {
                 text: "We sat on the bank.",
                 translation: "Chúng tôi ngồi trên bờ sông.",
               },
+            },
+            {
+              definition: {
+                text: "A place that keeps money.",
+                partOfSpeech: "noun",
+              },
+              translation: "ngân hàng",
+              example: { text: "I went to the bank." },
             },
           ],
         };
@@ -104,9 +115,68 @@ try {
     const search = page.getByRole("searchbox", {
       name: "Search for a word or phrase",
     });
+    await page
+      .getByRole("button", { name: "Explore resilient", exact: true })
+      .waitFor();
+    assert.equal(
+      lookups,
+      0,
+      "Starter words must not consume API quota on page load",
+    );
+    await page
+      .getByRole("button", { name: "Explore resilient", exact: true })
+      .click();
+    const details = page.getByRole("dialog", {
+      name: "resilient",
+      exact: true,
+    });
+    await details
+      .getByText("A place that keeps money.", { exact: true })
+      .waitFor();
+    const initialCalls = lookups;
+    await page.keyboard.press("Escape");
+    await page
+      .getByRole("button", {
+        name: "View all meanings of resilient",
+        exact: true,
+      })
+      .click();
+    await details.waitFor();
+    assert.equal(
+      lookups,
+      initialCalls,
+      "Reopening meanings must reuse the lookup",
+    );
+    await page.keyboard.press("Escape");
     await search.fill("bank");
     await page.getByRole("button", { name: "Search", exact: true }).click();
-    await page.getByText("The land beside a river.", { exact: true }).waitFor();
+    const preview = page.getByRole("button", {
+      name: "View all meanings of bank",
+      exact: true,
+    });
+    await preview.waitFor();
+    assert.ok(
+      await preview
+        .getByText("The land beside a river.", { exact: true })
+        .isVisible(),
+    );
+    assert.ok(
+      await preview
+        .getByText("We sat on the bank.", { exact: true })
+        .isVisible(),
+    );
+    assert.equal(
+      await page
+        .getByRole("button", { name: "Save this meaning", exact: true })
+        .count(),
+      0,
+    );
+    await preview.focus();
+    await page.keyboard.press("Enter");
+    const bankDetails = page.getByRole("dialog", { name: "bank", exact: true });
+    await bankDetails
+      .getByText("A place that keeps money.", { exact: true })
+      .waitFor();
     assert.equal(
       writes.length,
       0,
@@ -114,6 +184,7 @@ try {
     );
     await page
       .getByRole("button", { name: "Save this meaning", exact: true })
+      .first()
       .click();
     await page.getByRole("button", { name: "Saved", exact: true }).waitFor();
     assert.equal(writes[0].path, "/api/v1/flashcards");
@@ -124,6 +195,17 @@ try {
       await page.screenshot({
         path: "/private/tmp/flenvn-mobile-word-search.png",
       });
+    const modalBounds = await bankDetails.boundingBox();
+    assert.ok(
+      modalBounds && modalBounds.width <= width && modalBounds.height <= 844,
+      "Details fit the viewport",
+    );
+    await page.keyboard.press("Escape");
+    await page.waitForFunction(
+      () =>
+        document.activeElement?.getAttribute("aria-label") ===
+        "View all meanings of bank",
+    );
     if (width < 640) {
       await page
         .getByRole("button", { name: "More destinations", exact: true })
@@ -159,7 +241,21 @@ try {
       "river",
       "Failed searches preserve the input",
     );
+    await page
+      .getByRole("button", { name: "Explore curious", exact: true })
+      .click();
+    await page
+      .getByRole("dialog", { name: "curious", exact: true })
+      .getByRole("button", { name: "Try again", exact: true })
+      .waitFor();
     failLookup = false;
+    await page.getByRole("button", { name: "Try again", exact: true }).click();
+    await page
+      .getByRole("dialog", { name: "curious", exact: true })
+      .getByText("A place that keeps money.", { exact: true })
+      .waitFor();
+    await page.keyboard.press("Escape");
+    await search.fill("river");
     await page.getByRole("button", { name: "Search", exact: true }).click();
     await page.getByText("The land beside a river.", { exact: true }).waitFor();
     await page
@@ -167,7 +263,19 @@ try {
       .click();
     await page.getByRole("textbox", { name: "Message AI assistant" }).waitFor();
     if (width < 640) {
-      const bounds = await page.getByRole("dialog").boundingBox();
+      const chatDialog = page
+        .getByRole("dialog")
+        .filter({
+          has: page.getByRole("textbox", { name: "Message AI assistant" }),
+        });
+      await chatDialog.evaluate(async (element) => {
+        await Promise.all(
+          element
+            .getAnimations({ subtree: true })
+            .map((animation) => animation.finished),
+        );
+      });
+      const bounds = await chatDialog.boundingBox();
       assert.ok(
         bounds && Math.abs(bounds.width - width) < 2,
         "Mobile chat should use the phone width",
@@ -181,6 +289,42 @@ try {
     );
     await context.close();
   }
+  const guest = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+  });
+  const page = await guest.newPage();
+  let guestLookups = 0;
+  page.on("request", (request) => {
+    if (request.url().includes("/words/suggest")) guestLookups++;
+  });
+  page.setDefaultTimeout(8000);
+  await page.goto("http://localhost:3100/?auth=login");
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Close", exact: true })
+    .click();
+  await page.getByRole("dialog").waitFor({ state: "hidden" });
+  const starter = page.getByRole("button", {
+    name: "Explore resilient",
+    exact: true,
+  });
+  await starter.waitFor();
+  await page.screenshot({ path: "/private/tmp/flenvn-home-suggestions.png" });
+  await Promise.all([page.waitForEvent("framenavigated"), starter.click()]);
+  await page.waitForLoadState("domcontentloaded");
+  assert.equal(
+    await page.evaluate(() => sessionStorage.getItem("flen:home-word-search")),
+    "resilient",
+  );
+  assert.equal(
+    guestLookups,
+    0,
+    "Guest suggestions retain the lookup for login without consuming API quota",
+  );
+  console.log(
+    "PASS guest: homepage previews and sign-in handoff preserve the selected word",
+  );
+  await guest.close();
 } finally {
   await browser.close();
 }
