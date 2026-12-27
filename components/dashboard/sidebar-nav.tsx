@@ -46,7 +46,7 @@ export function SidebarNav({ items }: { items: SidebarNavItem[] }) {
         const ItemIcon = icons[item.icon];
         const isActive =
           pathname === item.href ||
-          (item.href !== "/dashboard" && pathname.startsWith(item.href));
+          (item.href !== "/home" && pathname.startsWith(item.href));
 
         return (
           <Link

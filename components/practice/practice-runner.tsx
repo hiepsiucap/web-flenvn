@@ -126,9 +126,12 @@ function isTypingTarget(target: EventTarget | null) {
 export function PracticeRunner({
   books,
   bookHierarchy,
+  initialBookId,
 }: {
   books: ReviewDueBook[];
   bookHierarchy: Book[];
+  /** Preselects a book, for example when arriving from the Study hub. */
+  initialBookId?: string;
 }) {
   const { applyStreakProgress, refreshStreak } = useStreak();
   const getBookScope = (id: string) => {
@@ -143,7 +146,8 @@ export function PracticeRunner({
     return books.filter((book) => ids.has(getReviewBookId(book)));
   };
   const getDueCount = (id: string) => getBookScope(id).reduce((sum, book) => sum + book.dueForReview, 0);
-  const firstBook = books.find((book) => getDueCount(getReviewBookId(book)) > 0) ?? books[0];
+  const requestedBook = initialBookId ? books.find((book) => getReviewBookId(book) === initialBookId) : undefined;
+  const firstBook = requestedBook ?? books.find((book) => getDueCount(getReviewBookId(book)) > 0) ?? books[0];
   const [bookId, setBookId] = useState(getReviewBookId(firstBook) ?? "");
   const selectedBook = books.find((book) => getReviewBookId(book) === bookId);
   const scopedBooks = getBookScope(bookId);

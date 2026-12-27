@@ -41,3 +41,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# design-taste-frontend skill: keep the 111 MB assets out of git
+/.claude/skills/design-taste-frontend/assets/

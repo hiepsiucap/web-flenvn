@@ -8,3 +8,8 @@ export function isImmersiveDashboardRoute(pathname: string) {
 export function shouldShowMobileDashboardNavigation(pathname: string) {
   return !isImmersiveDashboardRoute(pathname);
 }
+
+/** The floating AI chat button would cover primary actions on these pages. */
+export function shouldShowFloatingAiChat(pathname: string) {
+  return pathname !== "/vocabulary" && pathname !== "/study";
+}

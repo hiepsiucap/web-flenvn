@@ -34,7 +34,7 @@ import {
 } from "@/lib/client-api";
 import { cn } from "@/lib/utils";
 
-export default function DashboardPage() {
+export function DashboardOverview() {
   const [dashboard, setDashboard] = useState<ClientDashboardPageData | null>(null);
   const [loadError, setLoadError] = useState("");
   const [loadKey, setLoadKey] = useState(0);

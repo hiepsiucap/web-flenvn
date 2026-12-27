@@ -1,7 +1,7 @@
 import type { SidebarNavItem } from "@/components/dashboard/sidebar-nav";
 
 export const dashboardNavItems: SidebarNavItem[] = [
-  { label: "Dashboard", href: "/dashboard", icon: "dashboard" },
+  { label: "Home", href: "/home", icon: "dashboard" },
   { label: "Books", href: "/books", icon: "books" },
   { label: "AI chat", href: "/vocabulary", icon: "vocabulary" },
   { label: "Flip cards", href: "/flip-flashcards", icon: "flip" },

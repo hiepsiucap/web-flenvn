@@ -25,7 +25,7 @@ import {
 
 import { HomeChatInput } from "@/components/home/home-chat-input";
 import { AuthModal } from "@/components/auth/auth-modal";
-import DashboardPage from "@/app/(authenticated)/dashboard/page";
+import DashboardPage from "@/app/(authenticated)/home/page";
 import { DashboardShell } from "@/components/dashboard/dashboard-shell";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";

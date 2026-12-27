@@ -369,7 +369,7 @@ export function VocabularyChat() {
       return;
     }
 
-    window.location.assign("/dashboard");
+    window.location.assign("/home");
   }
 
   return (
