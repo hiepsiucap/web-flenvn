@@ -1,9 +1,7 @@
 "use client";
 
 import { Check } from "@phosphor-icons/react";
-import Image from "next/image";
-
-import { bookArt } from "@/components/home/book-art";
+import { BookCover } from "@/components/home/book-cover";
 import { Icon } from "@/components/ui/icon";
 import { ALL_BOOKS, type BookChip } from "@/lib/study-hub";
 import { cn } from "@/lib/utils";
@@ -11,7 +9,7 @@ import { cn } from "@/lib/utils";
 /** Swipeable books with their due counts; one is picked at a time. */
 export function BookCarousel({ chips, totalDue, selected, onSelect }: { chips: BookChip[]; totalDue: number; selected: string; onSelect: (id: string) => void }) {
   if (!chips.length) return null;
-  const items = [{ id: ALL_BOOKS, title: "All books", due: totalDue }, ...chips];
+  const items: BookChip[] = [{ id: ALL_BOOKS, title: "All books", due: totalDue }, ...chips];
 
   return (
     <div
@@ -30,14 +28,13 @@ export function BookCarousel({ chips, totalDue, selected, onSelect }: { chips: B
             onClick={() => onSelect(item.id)}
             className="grid w-24 shrink-0 snap-start gap-2 rounded-2xl text-left outline-none focus-visible:ring-3 focus-visible:ring-border focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           >
-            <span className="relative grid aspect-square place-items-center rounded-2xl bg-card">
-              <Image src={bookArt(index)} alt="" width={56} height={56} className="size-14 object-contain" />
+            <BookCover coverImage={item.coverImage} index={index}>
               {active ? (
                 <span className="absolute right-1.5 bottom-1.5 grid size-6 place-items-center rounded-full bg-primary text-primary-foreground">
                   <Icon icon={Check} size="sm" weight="bold" />
                 </span>
               ) : null}
-            </span>
+            </BookCover>
             <span className={cn("line-clamp-2 text-sm leading-tight", active ? "font-bold text-primary" : "font-medium")}>{item.title}</span>
             <span className="-mt-1 text-xs text-muted-foreground tabular-nums">{item.due} due</span>
           </button>
