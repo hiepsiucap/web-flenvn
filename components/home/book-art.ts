@@ -11,3 +11,8 @@ const art: StaticImageData[] = [library, shadowing, suggestions, review];
 export function bookArt(index: number) {
   return art[index % art.length];
 }
+
+/** The backend fills every book with the FLEN logo until someone picks a cover. */
+export function hasCustomCover(coverImage: string | null | undefined): coverImage is string {
+  return Boolean(coverImage) && !/\/images\/logo\.png(\?|$)/.test(coverImage as string);
+}

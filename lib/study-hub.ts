@@ -3,7 +3,7 @@ import type { Book, ReviewDueBook } from "@/lib/dashboard-data";
 export const ALL_BOOKS = "all";
 
 type DueBook = Pick<ReviewDueBook, "bookId" | "id" | "dueForReview">;
-type BookNode = Pick<Book, "id" | "title" | "totalCards"> & { parentBookId?: string | null };
+type BookNode = Pick<Book, "id" | "title" | "totalCards" | "coverImage"> & { parentBookId?: string | null };
 
 function dueId(book: DueBook) {
   return book.bookId ?? book.id ?? "";
@@ -29,13 +29,13 @@ export function dueCountFor(selected: string, dueBooks: DueBook[], books: BookNo
   return dueBooks.reduce((sum, book) => (ids.has(dueId(book)) ? sum + Math.max(0, book.dueForReview) : sum), 0);
 }
 
-export type BookChip = { id: string; title: string; due: number };
+export type BookChip = { id: string; title: string; due: number; coverImage?: string | null };
 
 /** Top-level books that hold cards, most due first, then by title. */
 export function buildBookChips(dueBooks: DueBook[], books: BookNode[]): BookChip[] {
   return books
     .filter((book) => !book.parentBookId && book.totalCards > 0)
-    .map((book) => ({ id: book.id, title: book.title, due: dueCountFor(book.id, dueBooks, books) }))
+    .map((book) => ({ id: book.id, title: book.title, due: dueCountFor(book.id, dueBooks, books), coverImage: book.coverImage }))
     .sort((a, b) => b.due - a.due || a.title.localeCompare(b.title));
 }
 

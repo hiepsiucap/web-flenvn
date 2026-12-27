@@ -1,11 +1,10 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { MagnifyingGlass } from "@phosphor-icons/react";
 
-import { bookArt } from "@/components/home/book-art";
+import { BookCover } from "@/components/home/book-cover";
 import { CreateBookDialog } from "@/components/books/create-book-dialog";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -119,9 +118,7 @@ export function LibraryMobile() {
               {groups.map(({ book, subBooks }, index) => (
                 <li key={book.id}>
                   <Link href={`/books/${book.id}`} className="grid gap-2 rounded-2xl outline-none focus-visible:ring-3 focus-visible:ring-border focus-visible:ring-offset-2 focus-visible:ring-offset-background">
-                    <span className="grid aspect-square place-items-center rounded-2xl bg-card">
-                      <Image src={bookArt(index)} alt="" width={96} height={96} className="size-24 object-contain" />
-                    </span>
+                    <BookCover coverImage={book.coverImage} index={index} />
                     <span className="truncate text-base font-bold">{book.title}</span>
                     <span className="-mt-1 text-sm text-muted-foreground">
                       {plural(book.totalCards, "card")}
