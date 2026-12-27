@@ -101,16 +101,6 @@ export function SuggestedWords({ inputRef, phase, topic, items, saves, message, 
                   )}
                   <p className="truncate text-base font-bold">{item.word}</p>
                   <p className="truncate text-sm text-muted-foreground">{item.translation}</p>
-                  {item.imageUrl && item.imageCredit ? (
-                    <a
-                      href={item.imageSourceUrl || "https://www.pexels.com"}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="block truncate text-xs text-muted-foreground underline-offset-2 hover:underline"
-                    >
-                      Photo by {item.imageCredit} on Pexels
-                    </a>
-                  ) : null}
                 </div>
                 {done ? (
                   <p className="flex min-h-11 items-center justify-center gap-1.5 text-sm font-medium text-muted-foreground">
