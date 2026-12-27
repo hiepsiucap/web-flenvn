@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, type FormEvent, type Ref } from "react";
-import { ArrowRight, CheckCircle, Spinner } from "@phosphor-icons/react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { ArrowRight, CheckCircle, Spinner, X } from "@phosphor-icons/react";
 
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
@@ -13,7 +13,9 @@ import { bookArt } from "@/components/home/book-art";
 import type { TopicSuggestion, SuggestionSave } from "@/components/home/use-topic-suggestions";
 
 type Props = {
-  inputRef: Ref<HTMLInputElement>;
+  /** The topic field stays hidden until the user asks for it. */
+  formOpen: boolean;
+  onFormOpenChange: (open: boolean) => void;
   phase: "idle" | "loading" | "error" | "empty" | "ready";
   topic: string;
   items: TopicSuggestion[];
@@ -26,50 +28,58 @@ type Props = {
 
 const TOPICS = ["Job interviews", "Travel", "Food"];
 
-export function SuggestedWords({ inputRef, phase, topic, items, saves, message, canSave, onSuggest, onSave }: Props) {
+export function SuggestedWords({ formOpen, onFormOpenChange, phase, topic, items, saves, message, canSave, onSuggest, onSave }: Props) {
   const [value, setValue] = useState("");
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (formOpen) inputRef.current?.focus();
+  }, [formOpen]);
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (value.trim()) onSuggest(value);
+    if (!value.trim()) return;
+    onSuggest(value);
+    onFormOpenChange(false);
   }
 
   return (
     <div className="grid gap-4">
-      <form onSubmit={submit} className="flex min-h-12 items-center gap-1 rounded-full border border-border bg-card py-1 pl-4 pr-1">
-        <Input
-          ref={inputRef}
-          aria-label="Topic for word suggestions"
-          placeholder="What do you want to learn?"
-          className="h-11 min-w-0 flex-1 border-0 bg-transparent px-0 shadow-none focus-visible:ring-0"
-          maxLength={80}
-          value={value}
-          autoComplete="off"
-          enterKeyHint="search"
-          onChange={(event) => setValue(event.target.value)}
-        />
-        <Button type="submit" size="icon" className="size-11" aria-label="Suggest words" disabled={!value.trim() || phase === "loading"}>
-          <Icon icon={phase === "loading" ? Spinner : ArrowRight} className={phase === "loading" ? "animate-spin" : undefined} />
-        </Button>
-      </form>
-
-      {phase === "idle" ? (
-        <div className="flex flex-wrap gap-2" aria-label="Example topics">
-          {TOPICS.map((item) => (
-            <button
-              key={item}
-              type="button"
-              onClick={() => {
-                setValue(item);
-                onSuggest(item);
-              }}
-              className="min-h-11 rounded-full bg-muted px-4 text-sm font-medium outline-none focus-visible:ring-3 focus-visible:ring-border"
-            >
-              {item}
-            </button>
-          ))}
-        </div>
+      {formOpen ? (
+        <form onSubmit={submit} className="flex min-h-12 items-center gap-1 rounded-full border border-border bg-card py-1 pl-4 pr-1">
+          <Input
+            ref={inputRef}
+            aria-label="Topic for word suggestions"
+            placeholder="A topic, like Travel"
+            className="h-11 min-w-0 flex-1 border-0 bg-transparent px-0 shadow-none focus-visible:ring-0"
+            maxLength={80}
+            value={value}
+            autoComplete="off"
+            enterKeyHint="search"
+            onChange={(event) => setValue(event.target.value)}
+          />
+          <Button type="submit" size="icon" className="size-11" aria-label="Suggest words" disabled={!value.trim() || phase === "loading"}>
+            <Icon icon={phase === "loading" ? Spinner : ArrowRight} className={phase === "loading" ? "animate-spin" : undefined} />
+          </Button>
+          <Button type="button" variant="ghost" size="icon" className="size-11" aria-label="Close topic field" onClick={() => onFormOpenChange(false)}>
+            <Icon icon={X} />
+          </Button>
+        </form>
       ) : null}
+
+      <div className="flex flex-wrap gap-2" aria-label="Example topics">
+        {TOPICS.map((item) => (
+          <button
+            key={item}
+            type="button"
+            disabled={phase === "loading"}
+            onClick={() => onSuggest(item)}
+            className="min-h-11 rounded-full bg-muted px-4 text-sm font-medium outline-none focus-visible:ring-3 focus-visible:ring-border disabled:opacity-50"
+          >
+            {item}
+          </button>
+        ))}
+      </div>
 
       <div aria-live="polite" className="grid gap-3">
         {phase === "ready" ? <Text className="text-sm text-muted-foreground">{topic ? `Words for “${topic}”` : "Saved for you"}</Text> : null}

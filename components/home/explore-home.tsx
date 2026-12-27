@@ -28,7 +28,7 @@ export function ExploreHome() {
   const recent = useRecentWords();
   const [tab, setTab] = useState<ExploreTab>("suggest");
   const [query, setQuery] = useState("");
-  const topicInput = useRef<HTMLInputElement>(null);
+  const [topicFormOpen, setTopicFormOpen] = useState(false);
 
   const saveBookId = useMemo(() => (books?.length ? chooseSaveBook(books, readBookSaveCounts()) : ""), [books]);
 
@@ -56,7 +56,7 @@ export function ExploreHome() {
 
   const openSuggestions = useCallback(() => {
     setTab("suggest");
-    window.setTimeout(() => topicInput.current?.focus(), 0);
+    setTopicFormOpen(true);
   }, []);
 
   return (
@@ -70,7 +70,8 @@ export function ExploreHome() {
 
       <section id="explore-panel-suggest" role="tabpanel" aria-labelledby="explore-tab-suggest" hidden={tab !== "suggest"}>
         <SuggestedWords
-          inputRef={topicInput}
+          formOpen={topicFormOpen}
+          onFormOpenChange={setTopicFormOpen}
           phase={suggestions.phase}
           topic={suggestions.topic}
           items={suggestions.items}
