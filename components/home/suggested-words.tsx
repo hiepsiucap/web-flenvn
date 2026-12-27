@@ -87,11 +87,30 @@ export function SuggestedWords({ inputRef, phase, topic, items, saves, message, 
             return (
               <li key={item.id} className="grid content-between gap-3 rounded-2xl border border-border bg-card p-3">
                 <div className="min-w-0">
-                  <div className="mb-3 grid h-24 place-items-center rounded-xl bg-muted">
-                    <Image src={bookArt(index)} alt="" width={64} height={64} className="size-16 object-contain" />
-                  </div>
+                  {item.imageUrl ? (
+                    <div
+                      role="img"
+                      aria-label={item.word}
+                      className="mb-3 h-24 rounded-xl bg-muted bg-cover bg-center"
+                      style={{ backgroundImage: `url("${item.imageUrl}")` }}
+                    />
+                  ) : (
+                    <div className="mb-3 grid h-24 place-items-center rounded-xl bg-muted">
+                      <Image src={bookArt(index)} alt="" width={64} height={64} className="size-16 object-contain" />
+                    </div>
+                  )}
                   <p className="truncate text-base font-bold">{item.word}</p>
                   <p className="truncate text-sm text-muted-foreground">{item.translation}</p>
+                  {item.imageUrl && item.imageCredit ? (
+                    <a
+                      href={item.imageSourceUrl || "https://www.pexels.com"}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="block truncate text-xs text-muted-foreground underline-offset-2 hover:underline"
+                    >
+                      Photo by {item.imageCredit} on Pexels
+                    </a>
+                  ) : null}
                 </div>
                 {done ? (
                   <p className="flex min-h-11 items-center justify-center gap-1.5 text-sm font-medium text-muted-foreground">

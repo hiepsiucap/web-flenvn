@@ -15,6 +15,8 @@ export type TopicSuggestion = {
   definition: string;
   example: string;
   imageUrl: string;
+  imageCredit: string;
+  imageSourceUrl: string;
   alreadyExists: boolean;
 };
 
@@ -29,7 +31,9 @@ type RawSuggestion = {
   translation?: string;
   definition?: string;
   example?: string;
-  imageUrl?: string;
+  imageUrl?: string | null;
+  imageCredit?: string | null;
+  imageSourceUrl?: string | null;
   alreadyExists?: boolean;
 };
 type RawResponse = { suggestions?: RawSuggestion[] };
@@ -44,6 +48,8 @@ function mapSuggestions(raw: RawSuggestion[]): TopicSuggestion[] {
       definition: item.definition ?? "",
       example: item.example ?? "",
       imageUrl: item.imageUrl ?? "",
+      imageCredit: item.imageCredit ?? "",
+      imageSourceUrl: item.imageSourceUrl ?? "",
       alreadyExists: item.status === "saved" || Boolean(item.alreadyExists),
     }));
 }
@@ -66,6 +72,38 @@ export function useTopicSuggestions() {
   const [message, setMessage] = useState("");
   const latest = useRef(0);
 
+  /** Photos are added by the server after it replies, so look again a few times and fill them in. */
+  const pickUpImages = useCallback(async (requestId: number) => {
+    for (const waitMs of [4000, 6000, 10000]) {
+      await new Promise((resolve) => setTimeout(resolve, waitMs));
+      if (requestId !== latest.current) return;
+      try {
+        const response = await http.get<ApiEnvelope<RawSuggestion[]> | RawSuggestion[]>("/api/words/suggestions?status=new&limit=50");
+        if (requestId !== latest.current) return;
+        const withPhotos = new Map(
+          mapSuggestions(unwrapEnvelope(response) ?? [])
+            .filter((item) => item.imageUrl)
+            .map((item) => [item.word.toLowerCase(), item]),
+        );
+        let pending = false;
+        setItems((current) =>
+          current.map((item) => {
+            if (item.imageUrl) return item;
+            const found = withPhotos.get(item.word.toLowerCase());
+            if (!found) {
+              pending = true;
+              return item;
+            }
+            return { ...item, imageUrl: found.imageUrl, imageCredit: found.imageCredit, imageSourceUrl: found.imageSourceUrl };
+          }),
+        );
+        if (!pending) return;
+      } catch {
+        return;
+      }
+    }
+  }, []);
+
   const suggest = useCallback(async (rawTopic: string) => {
     const next = rawTopic.trim();
     if (!next) return;
@@ -85,12 +123,13 @@ export function useTopicSuggestions() {
       setItems(list);
       setSaves({});
       setPhase(list.length ? "ready" : "empty");
+      if (list.some((item) => !item.imageUrl)) void pickUpImages(requestId);
     } catch (error) {
       if (requestId !== latest.current) return;
       setMessage(errorMessage(error));
       setPhase("error");
     }
-  }, []);
+  }, [pickUpImages]);
 
   /** Shows the suggestions kept on the server; only generates new ones when there are none. */
   const load = useCallback(
