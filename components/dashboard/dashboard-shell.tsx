@@ -25,6 +25,7 @@ import {
   IMMERSIVE_DASHBOARD_PADDING,
   IMMERSIVE_DASHBOARD_ROOT,
   isImmersiveDashboardRoute,
+  shouldShowFloatingAiChat,
   shouldShowMobileDashboardNavigation,
 } from "@/lib/dashboard-layout";
 import { HttpError } from "@/lib/http";
@@ -36,7 +37,7 @@ export function DashboardShell({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const isHome = pathname === "/" || pathname === "/dashboard";
+  const isHome = pathname === "/home";
   const hasFlashcardToolbar = pathname === "/flashcards" || pathname.startsWith("/books/");
   const isImmersive = isImmersiveDashboardRoute(pathname);
   const [user, setUser] = useState<ClientDashboardShellData | null>(null);
@@ -87,13 +88,10 @@ export function DashboardShell({
       <DashboardSidebar onFeedbackClick={() => setFeedbackOpen(true)} />
 
       <div className="lg:pl-64">
-        <header className={cn("z-(--z-layout-topbar) bg-background/80 pt-[env(safe-area-inset-top)] backdrop-blur", hasFlashcardToolbar ? "relative" : "sticky top-0", !isImmersive && "pb-2.5", !isHome && "hidden lg:block")}>
+        <header className={cn("z-(--z-layout-topbar) bg-background/80 pt-[env(safe-area-inset-top)] backdrop-blur", hasFlashcardToolbar ? "relative" : "sticky top-0", !isImmersive && "pb-2.5", "hidden lg:block")}>
           <div className="relative bg-card shadow-sm shadow-foreground/5 ring-1 ring-border">
             <div className="relative flex min-h-14 items-center justify-between gap-2 px-3 py-2 sm:min-h-16 sm:gap-4 sm:px-6 sm:py-2.5 lg:min-h-18">
               <div className="flex min-w-0 items-center gap-2 sm:gap-3">
-                <Text as="div" className="truncate text-base font-extrabold tracking-normal lg:hidden">
-                  FLENVN
-                </Text>
                 {user ? (
                   <div className="hidden min-w-0 lg:block">
                   <Text className="truncate text-xs text-brand-700" weight="semibold">
@@ -146,11 +144,15 @@ export function DashboardShell({
         <main
           className={cn(
             !isImmersive && "px-4 pb-28 pt-6 sm:px-6 lg:px-8 lg:pb-6",
-            !isHome && !isImmersive && "pt-[calc(env(safe-area-inset-top)+1.5rem)] lg:pt-6",
+            !isImmersive && "pt-[calc(env(safe-area-inset-top)+1.5rem)] lg:pt-6",
             isImmersive && `overflow-hidden ${IMMERSIVE_DASHBOARD_PADDING}`,
           )}
         >
-          {isHome ? <HomeWordSearch compact /> : null}
+          {isHome ? (
+            <div className="hidden lg:block">
+              <HomeWordSearch compact />
+            </div>
+          ) : null}
           {loadError ? (
             <Alert className="mb-4">
               <AlertTitle>Learning data unavailable</AlertTitle>
@@ -166,9 +168,9 @@ export function DashboardShell({
         </main>
       </div>
       {shouldShowMobileDashboardNavigation(pathname) ? (
-        <MobileNav onFeedbackClick={() => setFeedbackOpen(true)} />
+        <MobileNav />
       ) : null}
-      {pathname !== "/vocabulary" ? <FloatingAiChat /> : null}
+      {shouldShowFloatingAiChat(pathname) ? <FloatingAiChat /> : null}
       <FeedbackReportDialog open={feedbackOpen} onOpenChange={setFeedbackOpen} />
     </div>
     </StreakProvider>

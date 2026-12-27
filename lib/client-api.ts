@@ -13,6 +13,12 @@ import type {
 } from "@/lib/dashboard-data";
 import { http } from "@/lib/http";
 import type { StreakStatus } from "@/lib/streak-types";
+import type {
+  SaveCandidate,
+  SaveResponse,
+  SearchLanguage,
+  VocabularySearchResponse,
+} from "@/lib/vocabulary-search";
 
 type AuthProfileData = { user?: UserProfile | null };
 
@@ -70,6 +76,26 @@ export function getBooksClient() {
 
 export function getCachedBooksClient() {
   return booksCache;
+}
+
+export async function searchVocabularyClient(input: {
+  word: string;
+  language: SearchLanguage;
+  context?: string;
+  bookId?: string;
+}) {
+  const response = await http.post<
+    ApiEnvelope<VocabularySearchResponse> | VocabularySearchResponse
+  >("/api/words/vocabulary-search", input);
+  return unwrap(response);
+}
+
+export async function saveVocabularyClient(bookId: string, candidates: SaveCandidate[]) {
+  const response = await http.post<ApiEnvelope<SaveResponse> | SaveResponse>(
+    "/api/ai/conversations/vocabulary/save",
+    { bookId, candidates }
+  );
+  return unwrap(response);
 }
 
 export function getBookClient(bookId: string) {

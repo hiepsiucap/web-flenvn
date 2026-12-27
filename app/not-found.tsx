@@ -11,7 +11,7 @@ export default function NotFound() {
         title="Page not found"
         description="We couldn’t find that page. It may have moved or no longer exist."
         action={
-          <Button render={<Link href="/dashboard" />} nativeButton={false}>
+          <Button render={<Link href="/home" />} nativeButton={false}>
             Go to dashboard
           </Button>
         }

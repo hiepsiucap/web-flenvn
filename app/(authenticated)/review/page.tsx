@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
@@ -12,6 +13,15 @@ import { CLIENT_DATA_CHANGED_EVENT, getBooksClient, getReviewDueBooksClient } fr
 import type { Book, ReviewDueBooksResponse } from "@/lib/dashboard-data";
 
 export default function ReviewPage() {
+  return (
+    <Suspense fallback={<LoadingState title="Loading review" description="Preparing cards that are due." />}>
+      <ReviewPageContent />
+    </Suspense>
+  );
+}
+
+function ReviewPageContent() {
+  const initialBookId = useSearchParams().get("bookId") ?? undefined;
   const [data, setData] = useState<{
     dueBooks: ReviewDueBooksResponse;
     books: Book[];
@@ -70,5 +80,5 @@ export default function ReviewPage() {
     dueForReview: data.dueBooks.books.find((dueBook) => (dueBook.bookId ?? dueBook.id) === book.id)?.dueForReview ?? 0,
   }));
 
-  return <PracticeRunner books={practiceBooks} bookHierarchy={data.books} />;
+  return <PracticeRunner books={practiceBooks} bookHierarchy={data.books} initialBookId={initialBookId} />;
 }

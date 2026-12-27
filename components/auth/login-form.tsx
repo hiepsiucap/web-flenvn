@@ -96,7 +96,7 @@ export function LoginForm() {
       setSuccess(response.message ?? "Signed in successfully");
       toast.success(response.message ?? "Signed in successfully");
 
-      window.location.assign(readHomeChatPrompt() ? "/vocabulary" : "/dashboard");
+      window.location.assign(readHomeChatPrompt() ? "/vocabulary" : "/home");
     } catch (requestError) {
       const message = getErrorMessage(requestError);
       const nextFieldErrors = getFieldErrors(requestError);

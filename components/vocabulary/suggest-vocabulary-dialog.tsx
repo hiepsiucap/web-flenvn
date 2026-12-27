@@ -113,10 +113,13 @@ export function SuggestVocabularyDialog({
   books,
   open,
   onOpenChange,
+  hideTrigger = false,
 }: {
   books: Book[];
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** Hide the built-in floating button when the caller renders its own trigger. */
+  hideTrigger?: boolean;
 }) {
   const [topic, setTopic] = useState("");
   const [level, setLevel] = useState<TopicLevel>("beginner");
@@ -319,18 +322,20 @@ export function SuggestVocabularyDialog({
 
   return (
     <Modal open={open} onOpenChange={onOpenChange}>
-      <ModalTrigger
-        render={
-          <Button
-            type="button"
-            size="icon-lg"
-            className="fixed bottom-5 right-5 z-40 hidden size-14 rounded-full shadow-lg shadow-brand-800/20 lg:inline-flex"
-          >
-            <Icon icon={Sparkles} size="lg" />
-            <span className="sr-only">Suggest vocabulary</span>
-          </Button>
-        }
-      />
+      {hideTrigger ? null : (
+        <ModalTrigger
+          render={
+            <Button
+              type="button"
+              size="icon-lg"
+              className="fixed bottom-5 right-5 z-40 hidden size-14 rounded-full shadow-lg shadow-brand-800/20 lg:inline-flex"
+            >
+              <Icon icon={Sparkles} size="lg" />
+              <span className="sr-only">Suggest vocabulary</span>
+            </Button>
+          }
+        />
+      )}
       <ModalContent className="sm:max-w-5xl">
         <ModalHeader>
           <ModalTitle>Suggest vocabulary</ModalTitle>

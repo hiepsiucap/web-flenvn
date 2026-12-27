@@ -4,6 +4,7 @@ import {
   IMMERSIVE_DASHBOARD_PADDING,
   IMMERSIVE_DASHBOARD_ROOT,
   isImmersiveDashboardRoute,
+  shouldShowFloatingAiChat,
   shouldShowMobileDashboardNavigation,
 } from "@/lib/dashboard-layout";
 
@@ -13,7 +14,7 @@ describe("dashboard layout", () => {
   });
 
   it("keeps standard content spacing on other pages", () => {
-    expect(isImmersiveDashboardRoute("/dashboard")).toBe(false);
+    expect(isImmersiveDashboardRoute("/home")).toBe(false);
     expect(isImmersiveDashboardRoute("/books/book-1")).toBe(false);
   });
 
@@ -29,6 +30,20 @@ describe("dashboard layout", () => {
 
   it("hides mobile dashboard navigation on the standalone chat page", () => {
     expect(shouldShowMobileDashboardNavigation("/vocabulary")).toBe(false);
-    expect(shouldShowMobileDashboardNavigation("/dashboard")).toBe(true);
+    expect(shouldShowMobileDashboardNavigation("/home")).toBe(true);
+  });
+
+  it("shows mobile navigation on the library, study and you pages", () => {
+    for (const path of ["/library", "/study", "/you"]) {
+      expect(isImmersiveDashboardRoute(path)).toBe(false);
+      expect(shouldShowMobileDashboardNavigation(path)).toBe(true);
+    }
+  });
+
+  it("hides the floating AI chat on the study hub and chat page only", () => {
+    expect(shouldShowFloatingAiChat("/study")).toBe(false);
+    expect(shouldShowFloatingAiChat("/vocabulary")).toBe(false);
+    expect(shouldShowFloatingAiChat("/home")).toBe(true);
+    expect(shouldShowFloatingAiChat("/review")).toBe(true);
   });
 });
