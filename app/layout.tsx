@@ -1,3 +1,4 @@
+import { MobileViewport } from "@/components/ui/mobile-viewport";
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { Toaster } from "@/components/ui/toaster";
@@ -79,6 +80,7 @@ export default function RootLayout({
       className={`${nunito.className} ${nunito.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
+        <MobileViewport />
         {children}
         <Toaster />
       </body>

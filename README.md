@@ -34,3 +34,22 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+## Mobile UI and homepage word lookup
+
+The homepage and dashboard search a word or phrase through the existing authenticated `/api/words/suggest` endpoint. They show inline definitions, translations, examples, and pronunciation audio when available. Lookup does not create a conversation or save a card automatically. The learner chooses a book and meaning before saving through `/api/flashcards`. A signed-out search resumes after login using session storage. AI chat remains a separate action.
+
+Mobile navigation keeps the bottom tabs and opens secondary destinations in the shared modal sheet. Quick AI chat uses the phone viewport, and visible-viewport measurements keep the composer and sheets above the on-screen keyboard. Shared forms retain pale neutral borders and touch-friendly controls; desktop navigation remains available.
+
+Validation commands:
+
+```bash
+npm run lint
+npx vitest run
+npm run build
+# Start the app in a separate terminal, then run the mocked browser checks:
+npm run dev -- --port 3100
+node scripts/check-mobile-migration.mjs
+```
+
+The browser script intercepts API requests and checks 320px, 390px, and 1440px layouts, selected-meaning save payloads, absence of automatic chat creation, failed-search recovery, mobile navigation, and the separate chat surface. These checks do not validate real backend authorization, persistent saves, real-phone keyboard behavior, or Luna output quality. The backend migration currently awaits AWS account verification before live model testing. No production release has been performed.

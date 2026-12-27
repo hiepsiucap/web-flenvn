@@ -77,7 +77,7 @@ export type ReviewDueBooksResponse = {
 export type FlashcardStatus = "new" | "learning" | "reviewing" | "mastered";
 
 export type LabelType = "topic" | "level" | "usage" | "custom";
-export type LabelSource = "manual" | "gemini" | "system";
+export type LabelSource = "manual" | "gemini" | "bedrock" | "system";
 export type LabelingStatus = "pending" | "processing" | "completed" | "failed";
 export type LabelFilterMode = "any" | "all";
 

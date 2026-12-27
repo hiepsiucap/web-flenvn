@@ -3,6 +3,7 @@
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
+import { HomeWordSearch } from "@/components/home/home-word-search";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Text } from "@/components/ui/text";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -36,6 +37,7 @@ export function DashboardShell({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
+  const isHome = pathname === "/home";
   const hasFlashcardToolbar = pathname === "/flashcards" || pathname.startsWith("/books/");
   const isImmersive = isImmersiveDashboardRoute(pathname);
   const [user, setUser] = useState<ClientDashboardShellData | null>(null);
@@ -146,6 +148,11 @@ export function DashboardShell({
             isImmersive && `overflow-hidden ${IMMERSIVE_DASHBOARD_PADDING}`,
           )}
         >
+          {isHome ? (
+            <div className="hidden lg:block">
+              <HomeWordSearch compact />
+            </div>
+          ) : null}
           {loadError ? (
             <Alert className="mb-4">
               <AlertTitle>Learning data unavailable</AlertTitle>
