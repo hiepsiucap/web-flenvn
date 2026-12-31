@@ -1,6 +1,6 @@
 # Game feedback: haptics and mute settings
 
-Not wired into the runner yet. The wiring agent should call these helpers.
+Answer feedback is wired through `use-answer-feedback`; the settings toggles and the finish call are not placed in a screen yet.
 
 ## API
 
@@ -10,7 +10,7 @@ Not wired into the runner yet. The wiring agent should call these helpers.
 
 `lib/use-game-feedback-settings.ts`
 - `useGameFeedbackSettings()` → `{ soundMuted, hapticsMuted, setSoundMuted, setHapticsMuted }`. No UI yet. Values hydrate after mount (default unmuted on first render).
-- `isSoundMuted()` / `setSoundMuted()` – key `flenvn:game:sound-muted`. `lib/game-audio.ts` is unchanged and does **not** check this flag; the runner must skip `playGameSound` when `isSoundMuted()`.
+- `isSoundMuted()` / `setSoundMuted()` – key `flenvn:game:sound-muted`. `lib/game-audio.ts` checks this flag.
 
 ## Patterns (ms)
 
@@ -29,20 +29,21 @@ Missing `navigator.vibrate`, SSR, `prefers-reduced-motion: reduce`, or haptics m
 
 Android Chrome (including the installed PWA) supports `navigator.vibrate`. iOS Safari and iOS PWAs do not, so the call silently does nothing; rely on sound and visual FX there. Chrome requires a prior user gesture, which answer input satisfies.
 
-## Runner usage
+## Wiring (done in these helpers)
+
+- `useAnswerFeedback().record(outcome, xp)` now fires `hapticFor` itself (`"wrong"`, `"right"`, or `"combo"` once the new streak reaches tier >= 1, i.e. combo >= 3). The side effect runs in the `record` callback, not in the reducer, so strict mode cannot double-vibrate. Games must not call `hapticFor` for answers again.
+- `playGameSound` now returns early when `isSoundMuted()`; no caller change needed.
+
+## For the runner owner (completion screen)
 
 ```ts
-import { hapticFor } from "@/lib/game-haptics";
-import { isSoundMuted } from "@/lib/use-game-feedback-settings";
-
-// on answer
-if (correct) {
-  hapticFor(combo >= 3 ? "combo" : "right", { combo });
-} else {
-  hapticFor("wrong");
-}
-// on session end
-hapticFor("finish");
-// sound
-if (!isSoundMuted()) playGameSound("correct");
+import { finishFeedback } from "@/components/practice/use-answer-feedback";
+// once, when the session finishes (e.g. in the handler that sets the done state)
+finishFeedback();
 ```
+
+Call it from an event handler / the transition that ends the session, not from render or an effect that strict mode re-runs.
+
+## Settings UI
+
+`components/practice/game-feedback-toggles.tsx` exports `GameFeedbackToggles` (Sound + Vibration switches; on = enabled; Vibration hidden after mount where `navigator.vibrate` is unsupported, e.g. iOS). Not wired anywhere yet. Place it in the practice game picker or the settings page.
