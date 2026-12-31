@@ -34,7 +34,7 @@ import { ListeningGame } from "@/components/practice/listening-game";
 import { SpeakingGame } from "@/components/practice/speaking-game";
 import { PracticeGamePicker } from "@/components/practice/practice-game-picker";
 import { PracticeWordPicker } from "@/components/practice/practice-word-picker";
-import { useAnswerFeedback } from "@/components/practice/use-answer-feedback";
+import { finishFeedback, useAnswerFeedback } from "@/components/practice/use-answer-feedback";
 import { ComboBadge, ConfettiBurst, CorrectBurst, StarBurst, XpFloat } from "@/components/game-fx";
 import { PracticeEnergyProgress } from "@/components/practice/practice-energy-progress";
 import { SentencePuzzle } from "@/components/practice/sentence-puzzle";
@@ -568,6 +568,7 @@ export function PracticeRunner({
   useEffect(() => {
     if (summary) {
       playGameSound("complete");
+      finishFeedback();
     }
   }, [summary]);
 
