@@ -7,7 +7,10 @@ import { Icon } from "@/components/ui/icon";
 import type { Flashcard } from "@/lib/dashboard-data";
 import { http } from "@/lib/http";
 import { unwrapListening } from "@/lib/listening";
-import { scoreSpokenWords } from "@/lib/speaking-score";
+import { isSpeakingPass, scoreSpokenWords } from "@/lib/speaking-score";
+import { ComboBadge, CorrectBurst } from "@/components/game-fx";
+import { useAnswerFeedback, type AnswerFeedbackApi } from "./use-answer-feedback";
+import { cn } from "@/lib/utils";
 
 type SpeechResult = { isFinal: boolean; 0: { transcript: string } };
 type Recognition = {
@@ -50,10 +53,15 @@ const speechErrors: Record<string, string> = {
 export function SpeakingGame({
   cards,
   onClose,
+  fx: sharedFx,
 }: {
   cards: Flashcard[];
   onClose: () => void;
+  /** Optional: pass the runner's useAnswerFeedback() to share one combo. */
+  fx?: AnswerFeedbackApi;
 }) {
+  const ownFx = useAnswerFeedback();
+  const fx = sharedFx ?? ownFx;
   const canRecognize = useSyncExternalStore(subscribe, supported, () => false);
   const [index, setIndex] = useState(0);
   const [status, setStatus] = useState<
@@ -193,6 +201,7 @@ export function SpeakingGame({
         } else {
           const accuracy = scoreSpokenWords(sentence, heard);
           setScore(accuracy);
+          fx.record(isSpeakingPass(accuracy) ? "right" : "wrong");
           setBestScores((scores) => ({
             ...scores,
             [card.id]: Math.max(scores[card.id] ?? 0, accuracy),
@@ -268,6 +277,7 @@ export function SpeakingGame({
     <section className="[&_[data-slot=button]:focus-visible]:border-border [&_[data-slot=button]:focus-visible]:ring-border [&_[data-slot=button]:focus-visible]:underline mx-auto grid w-full max-w-lg gap-6 py-4">
       <div className="flex items-center justify-between gap-3">
         <h1 className="text-xl font-bold">Say it</h1>
+        <ComboBadge combo={fx.combo} />
         <Button variant="ghost" onClick={onClose}>
           Exit
         </Button>
@@ -351,7 +361,16 @@ export function SpeakingGame({
             recognition on HTTPS.
           </p>
         ) : null}
-        <div className="grid min-h-24 content-center gap-2" aria-live="polite">
+        <div
+          className={cn(
+            "relative grid min-h-24 content-center gap-2",
+            score !== null && !isSpeakingPass(score) && "gfx-mascot-oops",
+          )}
+          aria-live="polite"
+        >
+          {score !== null && isSpeakingPass(score) ? (
+            <CorrectBurst fxKey={fx.key} />
+          ) : null}
           {transcript ? (
             <p className="break-words text-sm">Heard: “{transcript}”</p>
           ) : null}
