@@ -1,0 +1,6 @@
+{
+  "assets": [
+    { "id": "penguin-game", "name": "Penguin (game)", "kind": "image", "file": "penguin-game.png", "tags": ["mascot", "brand"] }
+  ],
+  "banners": []
+}
