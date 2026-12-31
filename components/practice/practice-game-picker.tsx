@@ -11,6 +11,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { StreakFlame } from "@/components/game-fx";
+import { StoredDailyGoalCard } from "@/components/practice/daily-goal-card";
 import { useStreak } from "@/components/streak/streak-provider";
 import { getStreakUrgency } from "@/lib/streak-urgency";
 import type { PracticeGame } from "@/lib/practice-games";
@@ -165,6 +166,7 @@ export function PracticeGamePicker({
             <span>{urgency.message}</span>
           </p>
         ) : null}
+        {view === "main" ? <StoredDailyGoalCard /> : null}
         {loading ? (
           <p role="status" className="sr-only">
             Preparing game choices…
