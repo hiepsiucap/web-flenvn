@@ -16,6 +16,9 @@ import {
   type ListeningGameType,
   type ListeningRound,
 } from "@/lib/listening";
+import { ComboBadge, CorrectBurst } from "@/components/game-fx";
+import { useAnswerFeedback, type AnswerFeedbackApi } from "./use-answer-feedback";
+import { cn } from "@/lib/utils";
 import { PracticeAudioPlayer } from "./practice-audio-player";
 
 const games: { type: ListeningGameType; name: string; description: string }[] =
@@ -45,10 +48,15 @@ function failure(error: unknown) {
 export function ListeningGame({
   cards,
   onClose,
+  fx: sharedFx,
 }: {
   cards: Flashcard[];
   onClose: () => void;
+  /** Optional: pass the runner's useAnswerFeedback() to share one combo. */
+  fx?: AnswerFeedbackApi;
 }) {
+  const ownFx = useAnswerFeedback();
+  const fx = sharedFx ?? ownFx;
   const [game, setGame] = useState<ListeningGameType>("quick-reply");
   const [difficulty, setDifficulty] = useState<ListeningDifficulty>("easy");
   const [challenge, setChallenge] = useState(false);
@@ -151,6 +159,7 @@ export function ListeningGame({
         throw new Error("Invalid feedback");
       if (controller.signal.aborted) return;
       setFeedback(result);
+      fx.record(result.correct ? "right" : "wrong");
       if (result.correct) setCorrectCount((value) => value + 1);
     } catch (error) {
       if (!controller.signal.aborted) setMessage(failure(error));
@@ -174,6 +183,7 @@ export function ListeningGame({
   const header = (
     <div className="flex items-center justify-between gap-3">
       <h1 className="text-xl font-bold">Listening</h1>
+      <ComboBadge combo={fx.combo} />
       <Button variant="ghost" onClick={onClose}>
         Exit
       </Button>
@@ -268,7 +278,14 @@ export function ListeningGame({
             ) : null}
           </form>
           {feedback ? (
-            <div className="grid gap-3" aria-live="polite">
+            <div
+              className={cn(
+                "relative grid gap-3",
+                !feedback.correct && "gfx-mascot-oops",
+              )}
+              aria-live="polite"
+            >
+              {feedback.correct ? <CorrectBurst fxKey={fx.key} /> : null}
               <p className="font-semibold text-primary">
                 {feedback.correct ? "Nice work!" : "Keep practicing!"}
               </p>

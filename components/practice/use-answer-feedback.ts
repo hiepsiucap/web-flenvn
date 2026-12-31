@@ -48,3 +48,6 @@ export function useAnswerFeedback() {
   const reset = useCallback(() => dispatch({ type: "reset" }), []);
   return { ...state, record, reset };
 }
+
+/** Shape returned by useAnswerFeedback; lets a parent share its combo with a child game. */
+export type AnswerFeedbackApi = ReturnType<typeof useAnswerFeedback>;
