@@ -10,6 +10,9 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { StreakFlame } from "@/components/game-fx";
+import { useStreak } from "@/components/streak/streak-provider";
+import { getStreakUrgency } from "@/lib/streak-urgency";
 import type { PracticeGame } from "@/lib/practice-games";
 
 type GameChoice = PracticeGame["type"] | "all" | "speaking" | "listening";
@@ -58,6 +61,8 @@ export function PracticeGamePicker({
   onChoose: (type: GameChoice) => void;
 }) {
   const [view, setView] = useState<PickerView>("main");
+  const { status: streakStatus } = useStreak();
+  const urgency = streakStatus ? getStreakUrgency(streakStatus) : null;
   const writingAvailable = writingGames.some(
     (game) => (counts[game.type] ?? 0) > 0,
   );
@@ -154,6 +159,12 @@ export function PracticeGamePicker({
             Choose one game to practice your selected words.
           </DialogDescription>
         </DialogHeader>
+        {urgency && view === "main" ? (
+          <p className="flex items-center justify-center gap-2 text-sm font-semibold text-foreground">
+            <StreakFlame size={22} lit={urgency.lit} />
+            <span>{urgency.message}</span>
+          </p>
+        ) : null}
         {loading ? (
           <p role="status" className="sr-only">
             Preparing game choices…
