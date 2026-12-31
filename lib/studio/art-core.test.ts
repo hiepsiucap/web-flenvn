@@ -3,7 +3,6 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import sharp from "sharp";
-// @ts-expect-error plain ESM module without types
 import * as core from "../../scripts/studio/art-core.mjs";
 
 const BG = { r: 244, g: 245, b: 253 };
@@ -36,8 +35,9 @@ describe("art-core", () => {
     expect(meta.hasAlpha).toBe(true);
     const { data, w, h } = await raw(r.buffer);
     const box = core.alphaBounds(data, w, h);
-    expect(box.left).toBeGreaterThan(0);
-    expect(box.left).toBeLessThan(12);
+    expect(box).not.toBeNull();
+    expect(box!.left).toBeGreaterThan(0);
+    expect(box!.left).toBeLessThan(12);
   });
 
   it("keeps aspect for images and caps width", async () => {
