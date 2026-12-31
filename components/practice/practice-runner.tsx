@@ -497,7 +497,7 @@ export function PracticeRunner({
       responseTime,
       score: correct ? calculateGameScore(responseTime) : 0,
     };
-    fx.record(correct ? "right" : "wrong", result.score);
+    fx.record(skipped ? "skipped" : correct ? "right" : "wrong", result.score);
     const nextResults = {
       ...results,
       [current.card.id]: [...(results[current.card.id] ?? []), result],
