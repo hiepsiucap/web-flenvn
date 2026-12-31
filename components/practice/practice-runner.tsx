@@ -35,6 +35,7 @@ import { SpeakingGame } from "@/components/practice/speaking-game";
 import { PracticeGamePicker } from "@/components/practice/practice-game-picker";
 import { PracticeWordPicker } from "@/components/practice/practice-word-picker";
 import { finishFeedback, useAnswerFeedback } from "@/components/practice/use-answer-feedback";
+import { addProgress, isGoalMet, readProgress } from "@/lib/daily-goal";
 import { ComboBadge, ConfettiBurst, CorrectBurst, StarBurst, XpFloat } from "@/components/game-fx";
 import { PracticeEnergyProgress } from "@/components/practice/practice-energy-progress";
 import { SentencePuzzle } from "@/components/practice/sentence-puzzle";
@@ -182,6 +183,7 @@ export function PracticeRunner({
   const [timeLeftMs, setTimeLeftMs] = useState(GAME_TIME_LIMIT_MS);
   const [results, setResults] = useState<Record<string, PracticeGameResult[]>>({});
   const [summary, setSummary] = useState<PracticeSummary | null>(null);
+  const [goalJustMet, setGoalJustMet] = useState(false);
   const [reviewCards, setReviewCards] = useState<Flashcard[]>([]);
   const [reviewIndex, setReviewIndex] = useState(0);
   const [reviewSteps, setReviewSteps] = useState<PracticeStep[]>([]);
@@ -469,6 +471,8 @@ export function PracticeRunner({
     }
 
     toast.success("Practice saved");
+    const goalBefore = isGoalMet(readProgress());
+    setGoalJustMet(!goalBefore && isGoalMet(addProgress(nextSummary.correctGames)));
     setSteps([]);
     setIndex(0);
     setSummary(nextSummary);
@@ -655,6 +659,7 @@ export function PracticeRunner({
         <section className="relative overflow-hidden rounded-3xl border border-border bg-card px-6 py-10 shadow-sm sm:px-8 sm:py-12">
           <Confetti />
           {stars >= 2 ? <ConfettiBurst fxKey="summary" /> : null}
+          {goalJustMet ? <ConfettiBurst fxKey="daily-goal" /> : null}
           <div className="relative z-10 grid items-center gap-y-14 md:grid-cols-[minmax(12rem,0.7fr)_minmax(0,1.3fr)] md:gap-x-12 lg:gap-x-16">
             <div className="grid justify-items-center gap-7">
               <NextImage
