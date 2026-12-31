@@ -694,7 +694,7 @@ export function PracticeRunner({
               <div className="flex justify-center md:justify-end">
                 <Button
                   type="button"
-                  className="h-10 w-full rounded-xl px-6 sm:w-auto"
+                  className="h-11 w-full rounded-xl px-6 sm:w-auto"
                   onClick={() => setSummary(null)}
                 >
                   <Icon icon={Play} weight="fill" />
@@ -782,7 +782,7 @@ export function PracticeRunner({
             type="button"
             variant="outline"
             size="sm"
-            className="rounded-xl"
+            className="h-11 min-w-11 rounded-xl px-4"
             onClick={closeReviewPhase}
           >
             <Icon icon={X} />
@@ -794,7 +794,7 @@ export function PracticeRunner({
               type="button"
               variant="outline"
               size="sm"
-              className="rounded-xl"
+              className="h-11 min-w-11 rounded-xl px-4"
               disabled={reviewIndex === 0}
               onClick={goToPreviousReviewCard}
             >
@@ -805,7 +805,7 @@ export function PracticeRunner({
               <Button
                 type="button"
                 size="sm"
-                className="rounded-xl"
+                className="h-11 min-w-11 rounded-xl px-4"
                 onClick={goToNextReviewCard}
               >
                 Next
@@ -815,7 +815,7 @@ export function PracticeRunner({
               <Button
                 type="button"
                 size="sm"
-                className="rounded-xl"
+                className="h-11 min-w-11 rounded-xl px-4"
                 onClick={startGameFromReview}
               >
                 <Icon icon={Play} />
@@ -830,7 +830,8 @@ export function PracticeRunner({
 
   if (current) {
     return (
-      <div className="mx-auto grid w-full max-w-4xl gap-3">
+      <div className="mx-auto grid w-full max-w-4xl touch-manipulation select-none gap-3 pb-[calc(env(safe-area-inset-bottom)+var(--mobile-keyboard-inset,0px))] [-webkit-tap-highlight-color:transparent] [&_input]:select-text">
+        <GameSurface />
         <section className="grid gap-2 rounded-3xl bg-card px-4 py-3 shadow-sm shadow-foreground/5 ring-1 ring-border sm:px-5">
           <div className="flex items-center justify-between gap-4 text-sm font-bold">
             <span className="inline-flex min-w-0 items-center gap-2 text-primary">
@@ -920,7 +921,7 @@ export function PracticeRunner({
                       type="button"
                       variant="outline"
                       className={cn(
-                        "h-14 min-w-0 justify-start rounded-2xl px-4 text-left text-sm transition-colors sm:text-base",
+                        "h-14 min-h-11 min-w-0 justify-start rounded-2xl px-4 text-left text-sm transition-colors sm:text-base",
                         answerFeedback &&
                           isCorrectAnswer(choice, answerFeedback.correctAnswer) &&
                           "border-border bg-emerald-50 text-emerald-700 focus-visible:border-border disabled:opacity-100 dark:border-border dark:bg-emerald-950/30 dark:text-emerald-300",
@@ -937,7 +938,7 @@ export function PracticeRunner({
                 </div>
                   ) : (
                 <Form
-                  className="grid grid-cols-[minmax(0,1fr)_auto] gap-2"
+                  className="grid scroll-mb-6 grid-cols-[minmax(0,1fr)_auto] gap-2"
                   onSubmit={(event) => {
                     event.preventDefault();
                     submitAnswer(answer);
@@ -964,6 +965,13 @@ export function PracticeRunner({
                         }
                       }}
                       autoFocus
+                      type="text"
+                      inputMode="text"
+                      enterKeyHint="done"
+                      autoCapitalize="none"
+                      autoCorrect="off"
+                      autoComplete="off"
+                      spellCheck={false}
                       placeholder="Type your answer"
                       aria-invalid={answerFeedback?.result === "incorrect"}
                       aria-describedby={
@@ -1006,12 +1014,12 @@ export function PracticeRunner({
               </>
             )}
             {current.game.mechanism !== "puzzle" ? (
-            <div className="flex h-9 items-center justify-between gap-2">
+            <div className="flex min-h-11 items-center justify-between gap-2">
               <Button
                 type="button"
                 variant="outline"
                 size="sm"
-                className="rounded-xl"
+                className="h-11 min-w-11 rounded-xl px-4"
                 disabled={isSubmitting}
                 onClick={() => submitAnswer("", true)}
               >
@@ -1240,12 +1248,12 @@ function ReviewFlipCard({
       ) : null}
       <button
         type="button"
-        className="group grid min-h-[420px] w-full max-w-md justify-self-center rounded-2xl text-left outline-none [perspective:1200px] focus-visible:ring-3 focus-visible:ring-border focus-visible:ring-offset-2 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+        className="group grid min-h-[min(420px,60dvh)] w-full touch-manipulation [-webkit-tap-highlight-color:transparent] max-w-md justify-self-center rounded-2xl text-left outline-none [perspective:1200px] focus-visible:ring-3 focus-visible:ring-border focus-visible:ring-offset-2 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         onClick={onFlip}
       >
         <div
           className={cn(
-            "relative size-full min-h-[420px] rounded-2xl transition-transform duration-500 [animation:flashcard-pull_2.4s_ease-in-out_infinite] [transform-style:preserve-3d] group-hover:[animation-play-state:paused]",
+            "relative size-full min-h-[min(420px,60dvh)] rounded-2xl transition-transform duration-500 [animation:flashcard-pull_2.4s_ease-in-out_infinite] [transform-style:preserve-3d] [@media(hover:hover)]:group-hover:[animation-play-state:paused]",
             flipped && "[transform:rotateY(180deg)]"
           )}
         >
@@ -1583,4 +1591,17 @@ function preloadRankBadge(transition: ProgressTransition) {
     image.onerror = finish;
     image.src = transition.currentRank.imageUrl;
   });
+}
+
+/** Stops pull-to-refresh and rubber-banding from firing mid-round. */
+function GameSurface() {
+  useEffect(() => {
+    const root = document.documentElement;
+    const previous = root.style.overscrollBehaviorY;
+    root.style.overscrollBehaviorY = "contain";
+    return () => {
+      root.style.overscrollBehaviorY = previous;
+    };
+  }, []);
+  return null;
 }
