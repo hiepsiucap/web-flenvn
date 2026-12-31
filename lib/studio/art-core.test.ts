@@ -66,3 +66,24 @@ describe("art-core", () => {
     expect(() => core.validateInput(Buffer.alloc(21 * 1024 * 1024), "x")).toThrow(/20 MB/);
   });
 });
+
+describe("art-core chroma key", () => {
+  it("removes enclosed pockets of a green key colour but not of a pale background", async () => {
+    const ring = (bg: string) =>
+      sharp(
+        Buffer.from(
+          `<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"><rect width="200" height="200" fill="${bg}"/><circle cx="100" cy="100" r="70" fill="#e0457b"/><circle cx="100" cy="100" r="25" fill="${bg}"/></svg>`,
+        ),
+      )
+        .png()
+        .toBuffer();
+    const alphaAtCentre = async (bg: string) => {
+      const { data, w, h } = await raw(await ring(bg));
+      const px = new Uint8ClampedArray(data.buffer, data.byteOffset, data.length);
+      core.removeBackground(px, w, h);
+      return px[((h / 2) * w + w / 2) * 4 + 3];
+    };
+    expect(await alphaAtCentre("#00ff00")).toBe(0); // hole in the ring is transparent
+    expect(await alphaAtCentre("#f4f5fd")).toBe(255); // interior pale pixels are kept
+  });
+});

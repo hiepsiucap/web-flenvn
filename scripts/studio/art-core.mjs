@@ -76,6 +76,12 @@ export function removeBackground(data, w, h, { tolerance = 26, soft = 70, bg } =
     if (y > 0) push(x, y - 1);
     if (y < h - 1) push(x, y + 1);
   }
+  // Chroma key (saturated background such as pure green): the key colour never occurs in the art, so also
+  // remove enclosed pockets (handle loops, gaps between limbs) that the border flood fill cannot reach.
+  // For ordinary near-white backgrounds this is skipped so interior highlights survive.
+  if (Math.max(...bg) - Math.min(...bg) >= 150) {
+    for (let p = 0; p < w * h; p++) if (!gone[p] && dist(data, p * 4, bg) <= tolerance) gone[p] = 1;
+  }
   // Soft edge: kept pixels touching the removed area; two passes (2px deep).
   for (let pass = 0; pass < 2; pass++) {
     const ring = [];

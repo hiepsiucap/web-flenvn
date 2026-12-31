@@ -1,6 +1,105 @@
 {
   "assets": [
-    { "id": "penguin-game", "name": "Penguin (game)", "kind": "image", "file": "penguin-game.png", "tags": ["mascot", "brand"] }
+    {
+      "id": "penguin-game",
+      "name": "Penguin (game)",
+      "kind": "image",
+      "file": "penguin-game.png",
+      "tags": [
+        "mascot",
+        "brand"
+      ]
+    },
+    {
+      "id": "bolt",
+      "name": "Bolt",
+      "kind": "icon",
+      "file": "bolt.png",
+      "tags": [
+        "ai"
+      ]
+    },
+    {
+      "id": "coin",
+      "name": "Coin",
+      "kind": "icon",
+      "file": "coin.png",
+      "tags": [
+        "ai"
+      ]
+    },
+    {
+      "id": "flame",
+      "name": "Flame",
+      "kind": "icon",
+      "file": "flame.png",
+      "tags": [
+        "ai"
+      ]
+    },
+    {
+      "id": "pose-cheer",
+      "name": "Pose cheer",
+      "kind": "icon",
+      "file": "pose-cheer.png",
+      "tags": [
+        "ai"
+      ]
+    },
+    {
+      "id": "pose-oops",
+      "name": "Pose oops",
+      "kind": "icon",
+      "file": "pose-oops.png",
+      "tags": [
+        "ai"
+      ]
+    },
+    {
+      "id": "trophy",
+      "name": "Trophy",
+      "kind": "icon",
+      "file": "trophy.png",
+      "tags": [
+        "ai"
+      ]
+    },
+    {
+      "id": "scene-books",
+      "name": "Scene books",
+      "kind": "image",
+      "file": "scene-books.png",
+      "tags": [
+        "ai"
+      ]
+    },
+    {
+      "id": "scene-flame",
+      "name": "Scene flame",
+      "kind": "image",
+      "file": "scene-flame.png",
+      "tags": [
+        "ai"
+      ]
+    },
+    {
+      "id": "scene-star",
+      "name": "Scene star",
+      "kind": "image",
+      "file": "scene-star.png",
+      "tags": [
+        "ai"
+      ]
+    },
+    {
+      "id": "scene-trophy",
+      "name": "Scene trophy",
+      "kind": "image",
+      "file": "scene-trophy.png",
+      "tags": [
+        "ai"
+      ]
+    }
   ],
   "banners": []
 }

@@ -89,7 +89,7 @@ describe("banner quality", () => {
   });
 
   it("sizes raster assets by aspect and enlarges them on hero", () => {
-    const icons = { "asset:penguin-game": { href: "data:image/png;base64,AAAA", aspect: 2 } };
+    const icons = { [defaultSpec("hero").icon]: { href: "data:image/png;base64,AAAA", aspect: 2 } };
     const svg = renderBannerSvg({ ...defaultSpec("hero"), size: "square" }, icons);
     const m = svg.match(/<image [^>]*width="(\d+)" height="(\d+)"/)!;
     expect(Number(m[1]) / Number(m[2])).toBeCloseTo(2, 1);
@@ -108,7 +108,7 @@ describe("banner quality", () => {
   });
 
   it("scene template drops subline and badge", () => {
-    const svg = renderBannerSvg({ ...defaultSpec("scene"), badge: "BADGEX" }, { "asset:penguin-game": { href: "data:image/png;base64,AAAA", aspect: 1.5 } });
+    const svg = renderBannerSvg({ ...defaultSpec("scene"), badge: "BADGEX" }, { "asset:scene-trophy": { href: "data:image/png;base64,AAAA", aspect: 1.5 } });
     expect(svg).not.toContain("BADGEX");
     expect(svg).not.toContain("Two minutes");
     expect(svg).toContain("<image");
