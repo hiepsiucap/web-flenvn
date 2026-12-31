@@ -25,6 +25,7 @@ const TEMPLATES: { id: BannerTemplate; label: string }[] = [
   { id: "center", label: "Centered" },
   { id: "alert", label: "Streak alert" },
   { id: "levelup", label: "Level up" },
+  { id: "scene", label: "Scene" },
 ];
 
 function Choice<T extends string>({ value, options, onChange }: { value: T; options: { id: T; label: string }[]; onChange: (id: T) => void }) {
@@ -259,8 +260,8 @@ export function BannerStudio() {
         <Field label="Size"><Choice<BannerSize> value={spec.size} onChange={(size) => patch({ size })} options={(Object.keys(SIZES) as BannerSize[]).map((id) => ({ id, label: SIZES[id].label }))} /></Field>
         <Field label="Theme"><Choice<BannerTheme> value={spec.theme} onChange={(theme) => patch({ theme })} options={(Object.keys(THEMES) as BannerTheme[]).map((id) => ({ id, label: id }))} /></Field>
         <Field label="Headline"><Input value={spec.headline} maxLength={80} onChange={(e) => patch({ headline: e.target.value })} /></Field>
-        <Field label="Subline"><Input value={spec.subline} maxLength={120} onChange={(e) => patch({ subline: e.target.value })} /></Field>
-        <Field label="Badge (shown on Level up; empty hides it)"><Input value={spec.badge ?? ""} maxLength={32} onChange={(e) => patch({ badge: e.target.value })} /></Field>
+        {spec.template !== "scene" ? <Field label="Subline"><Input value={spec.subline} maxLength={120} onChange={(e) => patch({ subline: e.target.value })} /></Field> : null}
+        {spec.template === "levelup" ? <Field label="Badge (empty hides it)"><Input value={spec.badge ?? ""} maxLength={32} onChange={(e) => patch({ badge: e.target.value })} /></Field> : null}
         <Field label="Button text (empty hides it)"><Input value={spec.cta} maxLength={24} onChange={(e) => patch({ cta: e.target.value })} /></Field>
 
         <Field label="Save this banner">

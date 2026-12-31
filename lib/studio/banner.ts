@@ -1,6 +1,6 @@
 import { icon3dById } from "./icons3d";
 
-export type BannerTemplate = "hero" | "center" | "alert" | "levelup";
+export type BannerTemplate = "hero" | "center" | "alert" | "levelup" | "scene";
 export type BannerSize = "wide" | "square" | "story";
 export type BannerTheme = "brand" | "light" | "dark" | "sunset";
 
@@ -31,15 +31,16 @@ export const SIZES: Record<BannerSize, { w: number; h: number; label: string }> 
 export const THEMES: Record<BannerTheme, { bg: string; bg2: string; text: string; sub: string; btn: string; btnText: string; deco: string; pill: string; pillText: string }> = {
   brand: { bg: "#2131dc", bg2: "#2131dc", text: "#ffffff", sub: "#d9dafd", btn: "#ffffff", btnText: "#2131dc", deco: "#ffffff", pill: "#1823a8", pillText: "#ffffff" },
   light: { bg: "#f4f5fd", bg2: "#f4f5fd", text: "#111322", sub: "#4a4f6a", btn: "#2131dc", btnText: "#ffffff", deco: "#2131dc", pill: "#e1e4fb", pillText: "#1823a8" },
-  dark: { bg: "#111322", bg2: "#111322", text: "#ffffff", sub: "#b6b9d4", btn: "#3847e3", btnText: "#ffffff", deco: "#737efa", pill: "#232749", pillText: "#ffffff" },
+  dark: { bg: "#1823a8", bg2: "#1823a8", text: "#ffffff", sub: "#d9dafd", btn: "#ffffff", btnText: "#1823a8", deco: "#737efa", pill: "#2131dc", pillText: "#ffffff" },
   sunset: { bg: "#c2410c", bg2: "#c2410c", text: "#ffffff", sub: "#ffeedd", btn: "#ffffff", btnText: "#9a3412", deco: "#ffffff", pill: "#9a3412", pillText: "#ffffff" },
 };
 
 export const TEMPLATE_DEFAULTS: Record<BannerTemplate, Pick<BannerSpec, "headline" | "subline" | "cta" | "icon" | "theme" | "accents" | "badge">> = {
   hero: { headline: "Learn the words you save", subline: "Practice in 2 minutes a day.", cta: "Start practice", icon: "asset:penguin-game", theme: "brand", accents: [] },
   center: { headline: "Your daily goal is waiting", subline: "100 XP keeps your streak alive.", cta: "Play now", icon: "trophy", theme: "light", accents: [] },
-  alert: { headline: "Your streak ends tonight", subline: "One round saves it.", cta: "Save my streak", icon: "flame", theme: "sunset", accents: [] },
+  alert: { headline: "Your streak ends tonight", subline: "One round saves it.", cta: "Save my streak", icon: "flame", theme: "brand", accents: [] },
   levelup: { headline: "Level up!", subline: "You reached a new rank.", cta: "See rewards", icon: "star", theme: "dark", accents: [], badge: "Level 4 · 1,000 XP" },
+  scene: { headline: "Practice makes streaks", subline: "Two minutes a day.", cta: "Play now", icon: "asset:scene-trophy", theme: "light", accents: [] },
 };
 
 export function defaultSpec(template: BannerTemplate = "hero"): BannerSpec {
@@ -121,44 +122,58 @@ export function renderBannerSvg(spec: BannerSpec, icons: IconMap = {}): string {
   // Wide: text one side, icon the other (mirrored for center/levelup). Square/story: icon on top.
   const mode: "right" | "left" | "stack" = !landscape ? "stack" : spec.template === "center" || spec.template === "levelup" ? "left" : "right";
   const stacked = mode === "stack";
+  const scene = spec.template === "scene";
+  const story = spec.size === "story";
 
-  const headSize = Math.round(landscape ? h * 0.13 : spec.size === "story" ? w * 0.105 : w * 0.072);
+  const headSize = Math.round(scene ? (landscape ? h * 0.15 : story ? w * 0.13 : w * 0.08) : landscape ? h * 0.13 : story ? w * 0.115 : w * 0.072);
   const subSize = Math.round(headSize * 0.5);
   const ctaSize = Math.round(headSize * 0.4);
   const badgeSize = Math.round(headSize * 0.4);
-  const textW = stacked ? w * 0.86 : w * 0.46;
+  const textW = stacked ? w * 0.86 : w * 0.44;
   const anchor = stacked ? "middle" : "start";
   const textX = stacked ? w / 2 : mode === "right" ? w * 0.07 : w * 0.45;
   const maxChars = Math.max(8, Math.floor(textW / (headSize * 0.54)));
   const headline = spec.template === "alert" ? spec.headline.toUpperCase() : spec.headline;
   const headLines = balancedWrap(headline, maxChars, 3);
-  const subLines = balancedWrap(spec.subline, Math.floor(textW / (subSize * 0.52)), 2);
+  const subLines = scene ? [] : balancedWrap(spec.subline, Math.floor(textW / (subSize * 0.52)), 2);
 
   const lineH = headSize * 1.12;
   const subLineH = subSize * 1.3;
   const btnH = spec.cta ? Math.round(ctaSize * 2.3) : 0;
   const btnW = Math.round(Math.max(spec.cta.length * ctaSize * 0.62 + ctaSize * 2.4, ctaSize * 7));
-  const badgeText = spec.badge?.trim() ?? "";
+  const badgeText = scene ? "" : (spec.badge?.trim() ?? "");
   const pillH = badgeText ? Math.round(badgeSize * 2.1) : 0;
   const pillW = badgeText ? Math.round(badgeText.length * badgeSize * 0.58 + badgeSize * 2.2) : 0;
-  const gap = headSize * 0.45;
+  const gap = headSize * (story ? 0.4 : 0.45);
   const textH = headLines.length * lineH + gap * 0.6 + subLines.length * subLineH + (badgeText ? gap * 0.8 + pillH : 0) + (spec.cta ? gap + btnH : 0);
 
   // Hero art: dominant focal point. Wide fills the text-free half; stacked fills ~60% of the width.
   const margin = h * 0.07;
-  const iconGap = headSize * (stacked ? 0.9 : 0);
-  const maxIconW = stacked ? Math.min(w * 0.66, 760) : Math.min(w * 0.4, 520);
-  let maxIconH = stacked ? h * 0.45 : h * 0.8;
+  const iconGap = headSize * (stacked ? (story ? 0.7 : 0.9) : 0);
+  let maxIconW = stacked ? (story ? w * 0.85 : Math.min(w * 0.66, 760)) : Math.min(w * 0.4, 520);
+  let maxIconH = stacked ? h * (story ? 0.5 : 0.45) : h * 0.8;
   if (stacked) maxIconH = Math.min(maxIconH, h - 2 * margin - textH - iconGap);
+  if (scene) {
+    // Full-bleed art anchored to the bottom (stacked) or bottom-right (wide); text sits on the clean area.
+    maxIconW = stacked ? w : w * 0.54;
+    maxIconH = stacked ? h * (story ? 0.46 : 0.55) : h;
+  }
   let dims = iconDims(spec.icon, icons, maxIconW, maxIconH);
   const iconH = resolveIcon(spec.icon, icons) ? dims.h : 0;
   if (!iconH) dims = { w: 0, h: 0 };
   const blockH = stacked ? dims.h + (dims.h ? iconGap : 0) + textH : textH;
-  const top = Math.max(margin * 0.6, (h - blockH) / 2);
+  // Optical centre sits a little above the geometric centre.
+  const top = Math.max(margin * 0.6, (h - blockH) / 2 - (story ? h * 0.03 : 0));
 
-  const iconX = mode === "right" ? w * 0.77 - dims.w / 2 : mode === "left" ? w * 0.23 - dims.w / 2 : w / 2 - dims.w / 2;
-  const iconY = stacked ? top : h / 2 - dims.h / 2;
-  const textTop = stacked ? top + dims.h + (dims.h ? iconGap : 0) : top;
+  let iconX = mode === "right" ? w * 0.77 - dims.w / 2 : mode === "left" ? w * 0.23 - dims.w / 2 : w / 2 - dims.w / 2;
+  let iconY = stacked ? top : h / 2 - dims.h / 2;
+  let textTop = stacked ? top + dims.h + (dims.h ? iconGap : 0) : top;
+  if (scene) {
+    iconX = stacked ? (w - dims.w) / 2 : w - dims.w;
+    iconY = h - dims.h;
+    const area = stacked ? h - dims.h : h;
+    textTop = Math.max(margin, (area - textH) * (stacked ? 0.58 : 0.5));
+  }
 
   const headY = textTop + headSize * 0.85;
   const headBlock = headLines
