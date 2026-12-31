@@ -83,6 +83,8 @@ type PracticeStep = {
 type PracticeSummary = {
   totalGames: number;
   correctGames: number;
+  /** Distinct flashcards with at least one correct game (drives the daily goal). */
+  correctWords: number;
   skippedGames: number;
   score: number;
   accuracy: number;
@@ -198,7 +200,7 @@ export function PracticeRunner({
   const resetFx = fx.reset;
   const answerLockedRef = useRef(false);
   const answerInputRef = useRef<HTMLInputElement>(null);
-  const submitAnswerRef = useRef<(value: string, skipped?: boolean) => void>(() => {});
+  const submitAnswerRef = useRef<(value: string, skipped?: boolean, timedOut?: boolean) => void>(() => {});
   const profileBeforeRef = useRef<UserProfile | null>(null);
   const current = steps[index];
   const progress = steps.length ? Math.round(((index + 1) / steps.length) * 100) : 0;
@@ -239,7 +241,7 @@ export function PracticeRunner({
 
       if (nextTimeLeft <= 0) {
         window.clearInterval(interval);
-        submitAnswerRef.current("", true);
+        submitAnswerRef.current("", true, true);
       }
     }, 100);
 
@@ -472,7 +474,7 @@ export function PracticeRunner({
 
     toast.success("Practice saved");
     const goalBefore = isGoalMet(readProgress());
-    setGoalJustMet(!goalBefore && isGoalMet(addProgress(nextSummary.correctGames)));
+    setGoalJustMet(!goalBefore && isGoalMet(addProgress(nextSummary.correctWords)));
     setSteps([]);
     setIndex(0);
     setSummary(nextSummary);
@@ -481,7 +483,8 @@ export function PracticeRunner({
     notifyClientDataChanged();
   }
 
-  async function submitAnswer(value: string, skipped = false) {
+  // A manual skip keeps the combo; letting the timer run out counts as a miss.
+  async function submitAnswer(value: string, skipped = false, timedOut = false) {
     if (!current || answerLockedRef.current) return;
 
     const correct =
@@ -501,7 +504,7 @@ export function PracticeRunner({
       responseTime,
       score: correct ? calculateGameScore(responseTime) : 0,
     };
-    fx.record(skipped ? "skipped" : correct ? "right" : "wrong", result.score);
+    fx.record(skipped && !timedOut ? "skipped" : correct ? "right" : "wrong", result.score);
     const nextResults = {
       ...results,
       [current.card.id]: [...(results[current.card.id] ?? []), result],
@@ -1432,6 +1435,9 @@ function Confetti() {
 function summarizeResults(results: Record<string, PracticeGameResult[]>): PracticeSummary {
   const games = Object.values(results).flat();
   const correctGames = games.filter((game) => game.result === "correct").length;
+  const correctWords = Object.values(results).filter((list) =>
+    list.some((game) => game.result === "correct"),
+  ).length;
   const skippedGames = games.filter((game) => game.result === "skipped").length;
   const score = games.reduce((total, game) => total + game.score, 0);
   const accuracy = games.length ? Math.round((correctGames / games.length) * 100) : 0;
@@ -1439,6 +1445,7 @@ function summarizeResults(results: Record<string, PracticeGameResult[]>): Practi
   return {
     totalGames: games.length,
     correctGames,
+    correctWords,
     skippedGames,
     score,
     accuracy,
