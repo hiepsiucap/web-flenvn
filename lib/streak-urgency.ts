@@ -14,7 +14,9 @@ type UrgencyInput = Pick<
 
 /** Decides the picker's streak line from the status the app already holds. */
 export function getStreakUrgency(status: UrgencyInput): StreakUrgency {
-  const xpRemaining = Math.max(0, status.dailyTarget - status.todayScore);
+  const target = Number(status.dailyTarget) || 0;
+  const score = Number(status.todayScore) || 0;
+  const xpRemaining = Math.max(0, target - score);
   if (status.completedToday || xpRemaining === 0) {
     return { state: "done", lit: false, xpRemaining: 0, message: "Goal done" };
   }

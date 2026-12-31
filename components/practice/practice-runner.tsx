@@ -634,8 +634,8 @@ export function PracticeRunner({
     reviewIndex,
   ]);
 
-  if (listeningCards.length) return <ListeningGame cards={listeningCards} onClose={() => setListeningCards([])} />;
-  if (speakingCards.length) return <SpeakingGame cards={speakingCards} onClose={() => setSpeakingCards([])} />;
+  if (listeningCards.length) return <ListeningGame fx={fx} cards={listeningCards} onClose={() => setListeningCards([])} />;
+  if (speakingCards.length) return <SpeakingGame fx={fx} cards={speakingCards} onClose={() => setSpeakingCards([])} />;
 
   if (summary) {
     const stars = getStarRating(summary.accuracy);
@@ -904,7 +904,7 @@ export function PracticeRunner({
                   <PromptView card={current.card} game={current.game} prompt={prompt} />
                 </div>
                 <div
-                  className={cn("relative grid h-32 content-center", fx.lastResult === "wrong" && answerFeedback && "gfx-mascot-oops")}
+                  className={cn("relative grid h-32 content-center", fx.lastResult === "wrong" && answerFeedback?.result === "incorrect" && (fx.key % 2 === 0 ? "gfx-mascot-oops" : "gfx-mascot-oops-b"))}
                 >
                   {fx.lastResult === "right" && answerFeedback?.result === "correct" ? (
                     <>

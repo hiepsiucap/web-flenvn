@@ -28,3 +28,10 @@ describe("getStreakUrgency", () => {
     expect(getStreakUrgency({ ...base, currentStreak: 0, completedToday: true, todayScore: 100 }).state).toBe("done");
   });
 });
+
+describe("getStreakUrgency bad numbers", () => {
+  it("treats NaN or missing values as zero instead of printing NaN", () => {
+    const result = getStreakUrgency({ currentStreak: 3, dailyTarget: 100, todayScore: Number.NaN, completedToday: false });
+    expect(result.message).toBe("100 XP to keep your streak");
+  });
+});

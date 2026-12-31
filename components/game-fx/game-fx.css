@@ -84,7 +84,8 @@
 .gfx-star-idle { animation: gfx-star-idle 1800ms ease-in-out infinite; }
 .gfx-mascot-idle { animation: gfx-mascot-idle 2400ms ease-in-out infinite; }
 .gfx-mascot-cheer { transform-origin: 50% 100%; animation: gfx-mascot-cheer 900ms var(--ease-motion-out, ease-out) both; }
-.gfx-mascot-oops { animation: gfx-mascot-oops 520ms ease-in-out both; }
+/* -b is an identical twin: swapping between them restarts the animation without remounting (keeps input focus) */
+.gfx-mascot-oops, .gfx-mascot-oops-b { animation: gfx-mascot-oops 520ms ease-in-out both; }
 .gfx-combo { animation: gfx-combo-pop 360ms var(--ease-motion-spring, ease-out) both; }
 .gfx-shine::after {
   content: "";
@@ -101,7 +102,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .gfx-ring, .gfx-ray, .gfx-flame, .gfx-flame-inner, .gfx-star-idle, .gfx-mascot-idle,
-  .gfx-mascot-cheer, .gfx-mascot-oops, .gfx-combo, .gfx-confetti, .gfx-bar, .gfx-banner,
+  .gfx-mascot-cheer, .gfx-mascot-oops, .gfx-mascot-oops-b, .gfx-combo, .gfx-confetti, .gfx-bar, .gfx-banner,
   .gfx-star, .gfx-xp { animation: none; }
   .gfx-ring, .gfx-ray, .gfx-confetti { display: none; }
   .gfx-shine::after { display: none; }
