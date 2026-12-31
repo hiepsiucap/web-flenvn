@@ -102,6 +102,41 @@ describe("banner quality", () => {
     expect(renderBannerSvg(defaultSpec("hero"))).not.toContain("Level 4");
   });
 
+  it("keeps art at least 4% inside the canvas for every template x size", () => {
+    for (const aspect of [1, 1.5]) {
+      for (const template of ["hero", "center", "alert", "levelup", "scene"] as const) {
+        for (const size of Object.keys(SIZES) as (keyof typeof SIZES)[]) {
+          const { w, h } = SIZES[size];
+          const spec = defaultSpec(template);
+          const svg = renderBannerSvg({ ...spec, size }, { [spec.icon]: { href: "data:image/png;base64,AAAA", aspect } });
+          const m = svg.match(/<image [^>]*width="(\d+)" height="(\d+)"[^>]*translate\((-?[\d.]+) (-?[\d.]+)\)/)!;
+          const [iw, ih, x, y] = m.slice(1).map(Number);
+          const label = `${template} ${size} aspect ${aspect}`;
+          expect(x, label).toBeGreaterThanOrEqual(w * 0.04 - 1);
+          expect(y, label).toBeGreaterThanOrEqual(h * 0.04 - 1);
+          expect(x + iw, label).toBeLessThanOrEqual(w * 0.96 + 1);
+          expect(y + ih, label).toBeLessThanOrEqual(h * 0.96 + 1);
+        }
+      }
+    }
+  });
+
+  it("never ends a multi-line headline on a single word", () => {
+    for (const template of ["hero", "center", "alert", "levelup", "scene"] as const) {
+      for (const size of Object.keys(SIZES) as (keyof typeof SIZES)[]) {
+        const svg = renderBannerSvg({ ...defaultSpec(template), size });
+        const heads = [...svg.matchAll(/<text [^>]*font-weight="800"[^>]*>([^<]*)<\/text>/g)].map((m) => m[1]).slice(0, -1); // last 800 text is the CTA
+        if (heads.length > 1) expect(heads.at(-1)!.split(" ").length, `${template} ${size}`).toBeGreaterThanOrEqual(2);
+      }
+    }
+  });
+
+  it("renders the level-up badge as plain text, leaving the CTA as the only pill", () => {
+    const svg = renderBannerSvg(defaultSpec("levelup"));
+    expect(svg.match(/<rect /g)).toHaveLength(2); // background + CTA
+    expect(defaultSpec("levelup").theme).toBe("brand");
+  });
+
   it("keeps default themes on brand backgrounds", () => {
     const ok = new Set(["#2131dc", "#f4f5fd", "#1823a8"]);
     for (const tpl of ["hero", "center", "alert", "levelup", "scene"] as const) expect(ok.has(THEMES[defaultSpec(tpl).theme].bg), tpl).toBe(true);
