@@ -7,6 +7,7 @@ import { ArrowCounterClockwise, Check, X } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import type { PuzzleToken } from "@/lib/practice-games";
+import { TOUCH_CONTROL } from "@/lib/mobile-game";
 import { cn } from "@/lib/utils";
 import puzzlePenguin from "@/img/penguin-game.png";
 
@@ -70,7 +71,7 @@ export function SentencePuzzle({
         />
 
         <div className="grid gap-2.5">
-          <div className="flex min-h-14 flex-wrap items-center justify-center gap-2">
+          <div className="flex min-h-14 flex-wrap items-center justify-center gap-2.5">
             {tokens.map((token, slotIndex) => {
               const selectedToken = selectedTokens[slotIndex];
 
@@ -78,7 +79,7 @@ export function SentencePuzzle({
                 <button
                   key={token.id}
                   type="button"
-                  className="min-h-11 w-24 rounded-2xl border border-border bg-background px-2 text-sm font-semibold text-foreground shadow-sm shadow-foreground/5 outline-none transition-shadow hover:shadow-md hover:shadow-foreground/10 focus-visible:ring-3 focus-visible:ring-border focus-visible:ring-offset-2 disabled:pointer-events-none sm:w-28 sm:text-base"
+                  className={`min-h-12 w-24 rounded-2xl ${TOUCH_CONTROL} border border-border bg-background px-2 text-sm font-semibold text-foreground shadow-sm shadow-foreground/5 outline-none transition-shadow [@media(hover:hover)]:hover:shadow-md focus-visible:ring-3 focus-visible:ring-border focus-visible:ring-offset-2 disabled:pointer-events-none sm:w-28 sm:text-base`}
                   disabled={isLocked}
                   onClick={() =>
                     edit(selectedIds.filter((id) => id !== selectedToken.id))
@@ -90,7 +91,7 @@ export function SentencePuzzle({
               ) : (
                 <span
                   key={token.id}
-                  className="h-11 w-24 rounded-2xl border border-dashed border-border bg-background/55 px-2 sm:w-28"
+                  className="h-12 w-24 rounded-2xl border border-dashed border-border bg-background/55 px-2 sm:w-28"
                   aria-hidden="true"
                 />
               );
@@ -118,12 +119,12 @@ export function SentencePuzzle({
         </div>
       </div>
 
-      <div className="flex min-h-24 flex-wrap content-center justify-center gap-2.5 py-1 sm:gap-3">
+      <div className="flex min-h-24 flex-wrap content-center justify-center gap-3 py-1">
         {availableTokens.map((token) => (
           <button
             key={token.id}
             type="button"
-            className="min-h-11 rounded-xl border border-border bg-secondary px-4 text-sm font-bold text-secondary-foreground shadow-sm shadow-foreground/5 outline-none transition-transform hover:-translate-y-0.5 hover:bg-muted/40 focus-visible:ring-3 focus-visible:bg-accent focus-visible:ring-border focus-visible:ring-offset-2 active:translate-y-0.5 disabled:pointer-events-none disabled:opacity-45 sm:min-h-12 sm:px-5 sm:text-base"
+            className={`min-h-12 rounded-xl border border-border bg-secondary ${TOUCH_CONTROL} px-4 text-sm font-bold text-secondary-foreground shadow-sm shadow-foreground/5 outline-none transition-transform [@media(hover:hover)]:hover:-translate-y-0.5 [@media(hover:hover)]:hover:bg-muted/40 focus-visible:ring-3 focus-visible:bg-accent focus-visible:ring-border focus-visible:ring-offset-2 active:translate-y-0.5 disabled:pointer-events-none disabled:opacity-45 sm:px-5 sm:text-base`}
             disabled={isLocked}
             onClick={() => edit([...selectedIds, token.id])}
           >
@@ -132,11 +133,11 @@ export function SentencePuzzle({
         ))}
       </div>
 
-      <div className="flex h-12 items-center justify-between gap-3">
+      <div className="flex min-h-12 items-center justify-between gap-3 pb-[env(safe-area-inset-bottom)]">
         <Button
           type="button"
           variant="outline"
-          className="rounded-xl"
+          className={`min-h-12 rounded-xl ${TOUCH_CONTROL}`}
           disabled={disabled}
           onClick={onSkip}
         >
@@ -144,11 +145,11 @@ export function SentencePuzzle({
           Skip
         </Button>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2">
           <Button
             type="button"
             variant="outline"
-            size="icon"
+            className={`size-12 ${TOUCH_CONTROL}`}
             disabled={isLocked || selectedIds.length === 0}
             onClick={() => edit(selectedIds.slice(0, -1))}
             aria-label="Undo last word"
@@ -158,7 +159,16 @@ export function SentencePuzzle({
           </Button>
           <Button
             type="button"
-            className="min-w-28 rounded-xl"
+            variant="outline"
+            className={`min-h-12 rounded-xl ${TOUCH_CONTROL}`}
+            disabled={isLocked || selectedIds.length === 0}
+            onClick={() => edit([])}
+          >
+            Reset
+          </Button>
+          <Button
+            type="button"
+            className={`min-h-12 min-w-24 rounded-xl ${TOUCH_CONTROL}`}
             disabled={isLocked || selectedIds.length !== tokens.length}
             onClick={() => onSubmit(sentence)}
           >
@@ -169,7 +179,11 @@ export function SentencePuzzle({
       </div>
 
       <span className="sr-only" aria-live="polite">
-        {feedback?.result === "correct" ? correctSentence : ""}
+        {feedback?.result === "correct"
+          ? correctSentence
+          : feedback?.result === "incorrect"
+            ? "Not correct yet. Try again."
+            : ""}
       </span>
     </div>
   );
