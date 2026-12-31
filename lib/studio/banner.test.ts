@@ -16,7 +16,7 @@ describe("banner", () => {
   });
 
   it("renders every template at every size with the right canvas", () => {
-    for (const template of ["hero", "center", "alert", "levelup"] as const) {
+    for (const template of ["hero", "center", "alert", "levelup", "scene"] as const) {
       for (const size of Object.keys(SIZES) as (keyof typeof SIZES)[]) {
         const svg = renderBannerSvg({ ...defaultSpec(template), size });
         expect(svg).toContain(`width="${SIZES[size].w}" height="${SIZES[size].h}"`);
@@ -69,8 +69,8 @@ describe("banner quality", () => {
   });
 
   it("keeps all text inside the canvas for every template x size", () => {
-    const icons = { "asset:penguin-game": { href: "data:image/png;base64,AAAA", aspect: 240 / 125 } };
-    for (const template of ["hero", "center", "alert", "levelup"] as const) {
+    const icons = { "asset:penguin-game": { href: "data:image/png;base64,AAAA", aspect: 240 / 125 }, "asset:scene-trophy": { href: "data:image/png;base64,AAAA", aspect: 1.5 } };
+    for (const template of ["hero", "center", "alert", "levelup", "scene"] as const) {
       for (const size of Object.keys(SIZES) as (keyof typeof SIZES)[]) {
         const { w, h } = SIZES[size];
         const svg = renderBannerSvg({ ...defaultSpec(template), size, badge: "Level 4 · 1,000 XP" }, icons);
@@ -97,9 +97,21 @@ describe("banner quality", () => {
   });
 
   it("has no default accents and shows a badge only on levelup", () => {
-    for (const template of ["hero", "center", "alert", "levelup"] as const) expect(defaultSpec(template).accents).toEqual([]);
+    for (const template of ["hero", "center", "alert", "levelup", "scene"] as const) expect(defaultSpec(template).accents).toEqual([]);
     expect(renderBannerSvg(defaultSpec("levelup"))).toContain("Level 4 · 1,000 XP");
     expect(renderBannerSvg(defaultSpec("hero"))).not.toContain("Level 4");
+  });
+
+  it("keeps default themes on brand backgrounds", () => {
+    const ok = new Set(["#2131dc", "#f4f5fd", "#1823a8"]);
+    for (const tpl of ["hero", "center", "alert", "levelup", "scene"] as const) expect(ok.has(THEMES[defaultSpec(tpl).theme].bg), tpl).toBe(true);
+  });
+
+  it("scene template drops subline and badge", () => {
+    const svg = renderBannerSvg({ ...defaultSpec("scene"), badge: "BADGEX" }, { "asset:scene-trophy": { href: "data:image/png;base64,AAAA", aspect: 1.5 } });
+    expect(svg).not.toContain("BADGEX");
+    expect(svg).not.toContain("Two minutes");
+    expect(svg).toContain("<image");
   });
 
   it("does not leave an orphan last word", () => {
