@@ -39,7 +39,7 @@ export const TEMPLATE_DEFAULTS: Record<BannerTemplate, Pick<BannerSpec, "headlin
   hero: { headline: "Learn the words you save", subline: "Practice in 2 minutes a day.", cta: "Start practice", icon: "asset:pose-cheer", theme: "brand", accents: [] },
   center: { headline: "Your daily goal is waiting", subline: "100 XP keeps your streak alive.", cta: "Play now", icon: "asset:trophy", theme: "light", accents: [] },
   alert: { headline: "Your streak ends tonight", subline: "One round saves it.", cta: "Save my streak", icon: "asset:flame", theme: "brand", accents: [] },
-  levelup: { headline: "Level up!", subline: "You reached a new rank.", cta: "See rewards", icon: "asset:coin", theme: "dark", accents: [], badge: "Level 4 · 1,000 XP" },
+  levelup: { headline: "Level up!", subline: "You reached a new rank.", cta: "See rewards", icon: "asset:star", theme: "dark", accents: [], badge: "Level 4 · 1,000 XP" },
   scene: { headline: "Practice makes streaks", subline: "Two minutes a day.", cta: "Play now", icon: "asset:scene-trophy", theme: "light", accents: [] },
 };
 

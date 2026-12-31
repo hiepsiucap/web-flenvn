@@ -99,6 +99,24 @@
       "tags": [
         "ai"
       ]
+    },
+    {
+      "id": "gem",
+      "name": "Gem",
+      "kind": "icon",
+      "file": "gem.png",
+      "tags": [
+        "ai"
+      ]
+    },
+    {
+      "id": "star",
+      "name": "Star",
+      "kind": "icon",
+      "file": "star.png",
+      "tags": [
+        "ai"
+      ]
     }
   ],
   "banners": []
