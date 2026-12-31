@@ -108,7 +108,7 @@ describe("banner quality", () => {
   });
 
   it("scene template drops subline and badge", () => {
-    const svg = renderBannerSvg({ ...defaultSpec("scene"), badge: "BADGEX" }, { "asset:scene-trophy": { href: "data:image/png;base64,AAAA", aspect: 1.5 } });
+    const svg = renderBannerSvg({ ...defaultSpec("scene"), badge: "BADGEX" }, { "asset:penguin-game": { href: "data:image/png;base64,AAAA", aspect: 1.5 } });
     expect(svg).not.toContain("BADGEX");
     expect(svg).not.toContain("Two minutes");
     expect(svg).toContain("<image");
