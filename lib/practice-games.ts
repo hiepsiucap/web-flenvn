@@ -227,3 +227,10 @@ export function selectPracticeCards(cards: Flashcard[], selectedIds: string[]): 
   const selected = new Set(selectedIds);
   return Array.from(new Map(cards.filter((card) => selected.has(card.id)).map((card) => [card.id, card])).values());
 }
+
+/** Star rating for the completion screen: 3 at >= 90% correct, 2 at >= 60%, otherwise 1. */
+export function getStarRating(accuracy: number): 1 | 2 | 3 {
+  if (accuracy >= 90) return 3;
+  if (accuracy >= 60) return 2;
+  return 1;
+}

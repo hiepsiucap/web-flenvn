@@ -9,6 +9,7 @@ import {
   GAME_TIME_LIMIT_MS,
   mixPracticeSteps,
   isCorrectSentence,
+  getStarRating,
 } from "./practice-games";
 
 describe("practice game queue", () => {
@@ -123,5 +124,16 @@ describe("custom practice selection", () => {
 
   it("does not practice duplicate card IDs twice", () => {
     expect(selectPracticeCards([...cards, cards[0]], ["a", "a"]).map((card) => card.id)).toEqual(["a"]);
+  });
+});
+
+describe("getStarRating", () => {
+  it("maps accuracy to 1-3 stars at the thresholds", () => {
+    expect(getStarRating(100)).toBe(3);
+    expect(getStarRating(90)).toBe(3);
+    expect(getStarRating(89)).toBe(2);
+    expect(getStarRating(60)).toBe(2);
+    expect(getStarRating(59)).toBe(1);
+    expect(getStarRating(0)).toBe(1);
   });
 });

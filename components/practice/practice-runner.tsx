@@ -34,6 +34,8 @@ import { ListeningGame } from "@/components/practice/listening-game";
 import { SpeakingGame } from "@/components/practice/speaking-game";
 import { PracticeGamePicker } from "@/components/practice/practice-game-picker";
 import { PracticeWordPicker } from "@/components/practice/practice-word-picker";
+import { useAnswerFeedback } from "@/components/practice/use-answer-feedback";
+import { ComboBadge, ConfettiBurst, CorrectBurst, StarBurst, XpFloat } from "@/components/game-fx";
 import { PracticeEnergyProgress } from "@/components/practice/practice-energy-progress";
 import { SentencePuzzle } from "@/components/practice/sentence-puzzle";
 import { StreakCompletionDialog } from "@/components/streak/streak-completion-dialog";
@@ -60,6 +62,7 @@ import {
   blankWord,
   calculateGameScore,
   calculateQuality,
+  getStarRating,
   createPracticeGames,
   selectPracticeCards,
   GAME_TIME_LIMIT_MS,
@@ -189,6 +192,8 @@ export function PracticeRunner({
   const [progressTransition, setProgressTransition] =
     useState<ProgressTransition | null>(null);
   const [streakCompletion, setStreakCompletion] = useState<StreakProgress | null>(null);
+  const fx = useAnswerFeedback();
+  const resetFx = fx.reset;
   const answerLockedRef = useRef(false);
   const answerInputRef = useRef<HTMLInputElement>(null);
   const submitAnswerRef = useRef<(value: string, skipped?: boolean) => void>(() => {});
@@ -364,13 +369,14 @@ export function PracticeRunner({
     setIndex(0);
     setAnswer("");
     setAnswerFeedback(null);
+    resetFx();
     answerLockedRef.current = false;
     setResults({});
     setSummary(null);
     setStartedAt(getNow());
     setRunStartedAt(getNow());
     setTimeLeftMs(GAME_TIME_LIMIT_MS);
-  }, [reviewSteps]);
+  }, [reviewSteps, resetFx]);
 
   const closeReviewPhase = useCallback(function closeReviewPhase() {
     setReviewCards([]);
@@ -491,6 +497,7 @@ export function PracticeRunner({
       responseTime,
       score: correct ? calculateGameScore(responseTime) : 0,
     };
+    fx.record(correct ? "right" : "wrong", result.score);
     const nextResults = {
       ...results,
       [current.card.id]: [...(results[current.card.id] ?? []), result],
@@ -631,6 +638,7 @@ export function PracticeRunner({
   if (speakingCards.length) return <SpeakingGame cards={speakingCards} onClose={() => setSpeakingCards([])} />;
 
   if (summary) {
+    const stars = getStarRating(summary.accuracy);
     return (
       <>
         {streakCompletion ? (
@@ -645,6 +653,7 @@ export function PracticeRunner({
         <div className="mx-auto grid w-full max-w-4xl gap-4">
         <section className="relative overflow-hidden rounded-3xl border border-border bg-card px-6 py-10 shadow-sm sm:px-8 sm:py-12">
           <Confetti />
+          {stars >= 2 ? <ConfettiBurst fxKey="summary" /> : null}
           <div className="relative z-10 grid items-center gap-y-14 md:grid-cols-[minmax(12rem,0.7fr)_minmax(0,1.3fr)] md:gap-x-12 lg:gap-x-16">
             <div className="grid justify-items-center gap-7">
               <NextImage
@@ -653,6 +662,7 @@ export function PracticeRunner({
                 className="h-auto w-full max-w-60 object-contain"
                 priority
               />
+              <StarBurst earned={stars} fxKey="summary" size={32} />
               <div className="inline-flex min-h-9 items-center gap-2 rounded-xl border border-border px-3 text-xs font-medium text-muted-foreground">
                 <Icon icon={CaretRight} className="text-primary" weight="bold" />
                 {summary.skippedGames
@@ -838,6 +848,7 @@ export function PracticeRunner({
                 />
                 {liveScore} XP
               </span>
+              <ComboBadge combo={fx.combo} />
               <span className="inline-flex items-center gap-1.5 text-muted-foreground">
                 <Icon
                   icon={Clock3}
@@ -892,7 +903,15 @@ export function PracticeRunner({
                 <div className="grid h-56 min-w-0 place-items-center overflow-hidden rounded-2xl">
                   <PromptView card={current.card} game={current.game} prompt={prompt} />
                 </div>
-                <div className="grid h-32 content-center">
+                <div
+                  className={cn("relative grid h-32 content-center", fx.lastResult === "wrong" && answerFeedback && "gfx-mascot-oops")}
+                >
+                  {fx.lastResult === "right" && answerFeedback?.result === "correct" ? (
+                    <>
+                      <CorrectBurst fxKey={fx.key} />
+                      <XpFloat amount={fx.xp} fxKey={fx.key} className="absolute right-2 top-0 z-10" />
+                    </>
+                  ) : null}
                   {current.game.mechanism === "quiz" ? (
                 <div className="grid grid-cols-2 gap-3">
                   {current.game.choices?.map((choice) => (
