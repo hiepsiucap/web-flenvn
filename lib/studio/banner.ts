@@ -40,7 +40,7 @@ export const TEMPLATE_DEFAULTS: Record<BannerTemplate, Pick<BannerSpec, "headlin
   center: { headline: "Your daily goal is waiting", subline: "100 XP keeps your streak alive.", cta: "Play now", icon: "trophy", theme: "light", accents: [] },
   alert: { headline: "Your streak ends tonight", subline: "One round saves it.", cta: "Save my streak", icon: "flame", theme: "brand", accents: [] },
   levelup: { headline: "Level up!", subline: "You reached a new rank.", cta: "See rewards", icon: "star", theme: "dark", accents: [], badge: "Level 4 · 1,000 XP" },
-  scene: { headline: "Practice makes streaks", subline: "Two minutes a day.", cta: "Play now", icon: "asset:scene-trophy", theme: "light", accents: [] },
+  scene: { headline: "Practice makes streaks", subline: "Two minutes a day.", cta: "Play now", icon: "asset:penguin-game", theme: "light", accents: [] },
 };
 
 export function defaultSpec(template: BannerTemplate = "hero"): BannerSpec {
@@ -141,7 +141,8 @@ export function renderBannerSvg(spec: BannerSpec, icons: IconMap = {}): string {
   const subLineH = subSize * 1.3;
   const btnH = spec.cta ? Math.round(ctaSize * 2.3) : 0;
   const btnW = Math.round(Math.max(spec.cta.length * ctaSize * 0.62 + ctaSize * 2.4, ctaSize * 7));
-  const badgeText = scene ? "" : (spec.badge?.trim() ?? "");
+  // The badge is a level-up element; a stale value from another template must never render.
+  const badgeText = spec.template === "levelup" ? (spec.badge?.trim() ?? "") : "";
   const pillH = badgeText ? Math.round(badgeSize * 2.1) : 0;
   const pillW = badgeText ? Math.round(badgeText.length * badgeSize * 0.58 + badgeSize * 2.2) : 0;
   const gap = headSize * (story ? 0.4 : 0.45);

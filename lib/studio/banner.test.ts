@@ -119,3 +119,11 @@ describe("banner quality", () => {
     expect(lines.at(-1)!.split(" ").length).toBeGreaterThan(1);
   });
 });
+
+describe("badge scoping", () => {
+  it("renders the badge only on the level-up template", () => {
+    const withBadge = { ...defaultSpec("hero"), badge: "Level 4 · 1,000 XP" };
+    expect(renderBannerSvg(withBadge)).not.toContain("Level 4");
+    expect(renderBannerSvg({ ...withBadge, template: "levelup" })).toContain("Level 4");
+  });
+});
