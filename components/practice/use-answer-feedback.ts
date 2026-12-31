@@ -5,14 +5,14 @@ import { useCallback, useReducer, useRef } from "react";
 import { comboTier } from "@/components/game-fx/fx-math";
 import { hapticFor } from "@/lib/game-haptics";
 
-export type AnswerOutcome = "right" | "wrong";
+export type AnswerOutcome = "right" | "wrong" | "skipped";
 
 export type AnswerFeedbackState = {
   combo: number;
   lastResult: AnswerOutcome | null;
   /** Increases on every recorded answer; use as an animation key. */
   key: number;
-  /** XP gained by the last answer (0 when wrong). */
+  /** XP gained by the last answer (0 when wrong or skipped). */
   xp: number;
 };
 
@@ -35,7 +35,8 @@ export function answerFeedbackReducer(
 
   const right = action.outcome === "right";
   return {
-    combo: right ? state.combo + 1 : 0,
+    // A skip neither extends nor resets the combo; only a wrong answer does.
+    combo: right ? state.combo + 1 : action.outcome === "skipped" ? state.combo : 0,
     lastResult: action.outcome,
     key: state.key + 1,
     xp: right ? Math.max(0, Math.round(action.xp ?? 0)) : 0,
@@ -43,7 +44,8 @@ export function answerFeedbackReducer(
 }
 
 /** Pure: which haptic an answer should trigger given the combo it produces. */
-export function hapticKindForAnswer(outcome: AnswerOutcome, nextCombo: number): "right" | "wrong" | "combo" {
+export function hapticKindForAnswer(outcome: AnswerOutcome, nextCombo: number): "right" | "wrong" | "combo" | null {
+  if (outcome === "skipped") return null;
   if (outcome === "wrong") return "wrong";
   return comboTier(nextCombo) >= 1 ? "combo" : "right";
 }
@@ -59,8 +61,9 @@ export function useAnswerFeedback() {
   // never inside the reducer, which React strict mode invokes twice.
   const comboRef = useRef(0);
   const record = useCallback((outcome: AnswerOutcome, xp?: number) => {
-    comboRef.current = outcome === "right" ? comboRef.current + 1 : 0;
-    hapticFor(hapticKindForAnswer(outcome, comboRef.current), { combo: comboRef.current });
+    if (outcome !== "skipped") comboRef.current = outcome === "right" ? comboRef.current + 1 : 0;
+    const haptic = hapticKindForAnswer(outcome, comboRef.current);
+    if (haptic) hapticFor(haptic, { combo: comboRef.current });
     dispatch({ type: "answer", outcome, xp });
   }, []);
   const reset = useCallback(() => {
