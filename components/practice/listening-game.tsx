@@ -184,14 +184,14 @@ export function ListeningGame({
     <div className="flex items-center justify-between gap-3">
       <h1 className="text-xl font-bold">Listening</h1>
       <ComboBadge combo={fx.combo} />
-      <Button variant="ghost" onClick={onClose}>
+      <Button variant="ghost" className="min-h-11" onClick={onClose}>
         Exit
       </Button>
     </div>
   );
   if (complete && round)
     return (
-      <section className="[&_[data-slot=button]:focus-visible]:border-border [&_[data-slot=button]:focus-visible]:ring-border [&_[data-slot=button]:focus-visible]:underline mx-auto grid w-full max-w-xl justify-items-center gap-5 py-10 text-center">
+      <section className="[&_[data-slot=button]]:touch-manipulation [&_[data-slot=button]:focus-visible]:border-border [&_[data-slot=button]:focus-visible]:ring-border [&_[data-slot=button]:focus-visible]:underline mx-auto grid w-full max-w-xl justify-items-center gap-5 py-10 text-center">
         <Icon icon={Trophy} className="size-16 text-primary" weight="duotone" />
         <h1 className="text-3xl font-bold">Listening round complete!</h1>
         <p className="text-4xl font-bold text-primary">
@@ -209,7 +209,7 @@ export function ListeningGame({
     );
   if (round && question)
     return (
-      <section className="[&_[data-slot=button]:focus-visible]:border-border [&_[data-slot=button]:focus-visible]:ring-border [&_[data-slot=button]:focus-visible]:underline mx-auto grid w-full max-w-xl gap-5 py-4">
+      <section className="[&_[data-slot=button]]:touch-manipulation [&_[data-slot=button]:focus-visible]:border-border [&_[data-slot=button]:focus-visible]:ring-border [&_[data-slot=button]:focus-visible]:underline mx-auto grid w-full max-w-xl gap-5 py-4">
         {header}
         <p className="text-center text-sm text-muted-foreground">
           Question {index + 1} of {round.questions.length}
@@ -267,7 +267,7 @@ export function ListeningGame({
               </div>
             )}
             {!feedback ? (
-              <Button type="submit" disabled={busy || !heard || !answer.trim()}>
+              <Button type="submit" className="min-h-12" disabled={busy || !heard || !answer.trim()}>
                 {busy ? "Checking…" : "Check answer"}
               </Button>
             ) : null}
@@ -309,9 +309,10 @@ export function ListeningGame({
             </p>
           ) : null}
         </div>
-        <div className="flex justify-end">
+        <div className="flex justify-end pb-[env(safe-area-inset-bottom)]">
           <Button
             variant={feedback ? "default" : "ghost"}
+            className="min-h-12 min-w-24"
             disabled={busy}
             onClick={next}
           >
@@ -325,7 +326,7 @@ export function ListeningGame({
       </section>
     );
   return (
-    <section className="[&_[data-slot=button]:focus-visible]:border-border [&_[data-slot=button]:focus-visible]:ring-border [&_[data-slot=button]:focus-visible]:underline mx-auto grid w-full max-w-xl gap-6 py-4">
+    <section className="[&_[data-slot=button]]:touch-manipulation [&_[data-slot=button]:focus-visible]:border-border [&_[data-slot=button]:focus-visible]:ring-border [&_[data-slot=button]:focus-visible]:underline mx-auto grid w-full max-w-xl gap-6 py-4">
       {header}
       <div className="grid justify-items-center gap-2 text-center">
         <Icon
