@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   answerFeedbackReducer as reduce,
+  hapticKindForAnswer,
   initialAnswerFeedback as init,
 } from "./use-answer-feedback";
 
@@ -21,5 +22,15 @@ describe("answerFeedbackReducer", () => {
   it("reset returns to the initial state", () => {
     const a = reduce(init, { type: "answer", outcome: "right", xp: 10 });
     expect(reduce(a, { type: "reset" })).toEqual(init);
+  });
+});
+
+describe("hapticKindForAnswer", () => {
+  it("maps outcomes and combo tiers to haptic kinds", () => {
+    expect(hapticKindForAnswer("wrong", 0)).toBe("wrong");
+    expect(hapticKindForAnswer("right", 1)).toBe("right");
+    expect(hapticKindForAnswer("right", 2)).toBe("right");
+    expect(hapticKindForAnswer("right", 3)).toBe("combo");
+    expect(hapticKindForAnswer("right", 12)).toBe("combo");
   });
 });

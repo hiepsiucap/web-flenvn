@@ -1,5 +1,7 @@
 import "client-only";
 
+import { isSoundMuted } from "@/lib/use-game-feedback-settings";
+
 export type GameSound = "type" | "correct" | "incorrect" | "complete";
 type RecordedGameSound = Exclude<GameSound, "type">;
 
@@ -81,6 +83,8 @@ export function preloadGameSounds() {
 }
 
 export function playGameSound(sound: GameSound) {
+  if (isSoundMuted()) return;
+
   if (sound !== "type") {
     playRecordedSound(sound);
     return;
