@@ -43,11 +43,23 @@ export type PracticeFlashcardResult = {
 
 export const GAME_TIME_LIMIT_MS = 20_000;
 const MAX_GAME_SCORE = 100;
+/** A correct answer never scores below this share of the max, however slow. */
+export const MIN_CORRECT_SCORE_RATIO = 0.4;
 
+/**
+ * Score for a CORRECT answer (callers score incorrect answers as 0).
+ *   score = floor + speedBonus
+ *   floor = MAX_GAME_SCORE * MIN_CORRECT_SCORE_RATIO (40)
+ *   speedBonus = (MAX_GAME_SCORE - floor) * remainingSeconds / limitSeconds (0..60)
+ * Whole elapsed seconds are counted, so an instant answer scores 100, one at
+ * the time limit (or later) scores 40: correctness dominates, speed is a bonus.
+ */
 export function calculateGameScore(responseTime: number) {
   const elapsedSeconds = Math.floor(Math.max(0, responseTime) / 1000);
-  const pointsPerSecond = MAX_GAME_SCORE / (GAME_TIME_LIMIT_MS / 1000);
-  return Math.max(0, MAX_GAME_SCORE - elapsedSeconds * pointsPerSecond);
+  const limitSeconds = GAME_TIME_LIMIT_MS / 1000;
+  const floor = MAX_GAME_SCORE * MIN_CORRECT_SCORE_RATIO;
+  const remaining = Math.max(0, limitSeconds - elapsedSeconds) / limitSeconds;
+  return floor + (MAX_GAME_SCORE - floor) * remaining;
 }
 
 export function mixPracticeSteps<TStep extends { card: { id: string } }>(
@@ -228,9 +240,13 @@ export function selectPracticeCards(cards: Flashcard[], selectedIds: string[]): 
   return Array.from(new Map(cards.filter((card) => selected.has(card.id)).map((card) => [card.id, card])).values());
 }
 
+/** Accuracy (percent) thresholds for the completion screen stars. */
+export const THREE_STAR_ACCURACY = 90;
+export const TWO_STAR_ACCURACY = 60;
+
 /** Star rating for the completion screen: 3 at >= 90% correct, 2 at >= 60%, otherwise 1. */
 export function getStarRating(accuracy: number): 1 | 2 | 3 {
-  if (accuracy >= 90) return 3;
-  if (accuracy >= 60) return 2;
+  if (accuracy >= THREE_STAR_ACCURACY) return 3;
+  if (accuracy >= TWO_STAR_ACCURACY) return 2;
   return 1;
 }

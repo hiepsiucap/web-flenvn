@@ -10,6 +10,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { GameFeedbackToggles } from "@/components/practice/game-feedback-toggles";
 import { StreakFlame } from "@/components/game-fx";
 import { useStreak } from "@/components/streak/streak-provider";
 import { getStreakUrgency } from "@/lib/streak-urgency";
@@ -262,6 +263,9 @@ export function PracticeGamePicker({
           >
             {message}
           </p>
+          <div className="flex flex-wrap items-center justify-center gap-x-6 text-muted-foreground [&>div]:flex-row [&>div]:gap-6 [&_div]:gap-3">
+            <GameFeedbackToggles />
+          </div>
         </div>
       </DialogContent>
     </Dialog>

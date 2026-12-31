@@ -10,6 +10,9 @@ import {
   mixPracticeSteps,
   isCorrectSentence,
   getStarRating,
+  THREE_STAR_ACCURACY,
+  TWO_STAR_ACCURACY,
+  MIN_CORRECT_SCORE_RATIO,
 } from "./practice-games";
 
 describe("practice game queue", () => {
@@ -38,9 +41,11 @@ describe("practice game queue", () => {
   it("allows scoring throughout a 20-second round", () => {
     expect(GAME_TIME_LIMIT_MS).toBe(20_000);
     expect(calculateGameScore(0)).toBe(100);
-    expect(calculateGameScore(10_000)).toBe(50);
-    expect(calculateGameScore(19_000)).toBe(5);
-    expect(calculateGameScore(20_000)).toBe(0);
+    expect(calculateGameScore(10_000)).toBe(70);
+    expect(calculateGameScore(19_000)).toBe(43);
+    expect(calculateGameScore(20_000)).toBe(40);
+    expect(calculateGameScore(60_000)).toBe(40);
+    expect(calculateGameScore(-5)).toBe(100);
   });
 });
 
@@ -135,5 +140,16 @@ describe("getStarRating", () => {
     expect(getStarRating(60)).toBe(2);
     expect(getStarRating(59)).toBe(1);
     expect(getStarRating(0)).toBe(1);
+  });
+});
+
+describe("scoring constants", () => {
+  it("keeps star thresholds and score floor", () => {
+    expect(THREE_STAR_ACCURACY).toBe(90);
+    expect(TWO_STAR_ACCURACY).toBe(60);
+    expect(MIN_CORRECT_SCORE_RATIO).toBe(0.4);
+    expect(getStarRating(THREE_STAR_ACCURACY)).toBe(3);
+    expect(getStarRating(TWO_STAR_ACCURACY)).toBe(2);
+    expect(getStarRating(TWO_STAR_ACCURACY - 1)).toBe(1);
   });
 });
