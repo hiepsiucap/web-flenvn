@@ -69,6 +69,7 @@ export function BannerStudio() {
   const [assets, setAssets] = useState<StudioAsset[]>([]);
   const [banners, setBanners] = useState<SavedBanner[]>([]);
   const [writable, setWritable] = useState(false);
+  const [aspects, setAspects] = useState<Record<string, number>>({});
   const [message, setMessage] = useState("");
   const [bannerName, setBannerName] = useState("");
   const [uploadName, setUploadName] = useState("");
@@ -88,9 +89,22 @@ export function BannerStudio() {
     void refresh();
   }, [refresh]);
 
+  useEffect(() => {
+    // Raster assets are not always square; read each one's real ratio so banners do not squash it.
+    for (const a of assets) {
+      const img = new Image();
+      img.onload = () => {
+        if (img.naturalWidth && img.naturalHeight) {
+          setAspects((prev) => ({ ...prev, [a.id]: img.naturalWidth / img.naturalHeight }));
+        }
+      };
+      img.src = `/studio/assets/${a.file}`;
+    }
+  }, [assets]);
+
   const icons: IconMap = useMemo(
-    () => Object.fromEntries(assets.map((a) => [`asset:${a.id}`, { href: `/studio/assets/${a.file}` }])),
-    [assets],
+    () => Object.fromEntries(assets.map((a) => [`asset:${a.id}`, { href: `/studio/assets/${a.file}`, aspect: aspects[a.id] ?? 1 }])),
+    [assets, aspects],
   );
   const svg = useMemo(() => renderBannerSvg(spec, icons), [spec, icons]);
 
@@ -115,7 +129,7 @@ export function BannerStudio() {
       const source = icons[id];
       if (!source || !("href" in source)) continue;
       const blob = await (await fetch(source.href)).blob();
-      out[id] = { href: await readAsDataUrl(blob) };
+      out[id] = { href: await readAsDataUrl(blob), aspect: source.aspect };
     }
     return out;
   }
@@ -246,6 +260,7 @@ export function BannerStudio() {
         <Field label="Theme"><Choice<BannerTheme> value={spec.theme} onChange={(theme) => patch({ theme })} options={(Object.keys(THEMES) as BannerTheme[]).map((id) => ({ id, label: id }))} /></Field>
         <Field label="Headline"><Input value={spec.headline} maxLength={80} onChange={(e) => patch({ headline: e.target.value })} /></Field>
         <Field label="Subline"><Input value={spec.subline} maxLength={120} onChange={(e) => patch({ subline: e.target.value })} /></Field>
+        <Field label="Badge (shown on Level up; empty hides it)"><Input value={spec.badge ?? ""} maxLength={32} onChange={(e) => patch({ badge: e.target.value })} /></Field>
         <Field label="Button text (empty hides it)"><Input value={spec.cta} maxLength={24} onChange={(e) => patch({ cta: e.target.value })} /></Field>
 
         <Field label="Save this banner">

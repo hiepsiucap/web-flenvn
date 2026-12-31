@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { defaultSpec, escapeXml, renderBannerSvg, SIZES, wrapText, type BannerSpec } from "./banner";
+import { balancedWrap, defaultSpec, escapeXml, renderBannerSvg, SIZES, THEMES, wrapText, type BannerSpec } from "./banner";
 import { ICONS_3D } from "./icons3d";
 
 describe("banner", () => {
@@ -47,5 +47,63 @@ describe("banner", () => {
 
   it("ships six distinct 3D icons", () => {
     expect(new Set(ICONS_3D.map((i) => i.id)).size).toBe(6);
+  });
+});
+
+function luminance(hex: string): number {
+  const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+}
+function contrast(a: string, b: string): number {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+describe("banner quality", () => {
+  it("keeps every theme text pair at WCAG AA (4.5:1)", () => {
+    for (const [name, t] of Object.entries(THEMES)) {
+      for (const [fg, bg] of [[t.text, t.bg], [t.sub, t.bg], [t.btnText, t.btn], [t.pillText, t.pill]]) {
+        expect(contrast(fg, bg), `${name} ${fg} on ${bg}`).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+  });
+
+  it("keeps all text inside the canvas for every template x size", () => {
+    const icons = { "asset:penguin-game": { href: "data:image/png;base64,AAAA", aspect: 240 / 125 } };
+    for (const template of ["hero", "center", "alert", "levelup"] as const) {
+      for (const size of Object.keys(SIZES) as (keyof typeof SIZES)[]) {
+        const { w, h } = SIZES[size];
+        const svg = renderBannerSvg({ ...defaultSpec(template), size, badge: "Level 4 · 1,000 XP" }, icons);
+        const ys = [...svg.matchAll(/<text [^>]*y="(\d+)"/g)].map((m) => Number(m[1]));
+        expect(ys.length).toBeGreaterThan(2);
+        for (const y of ys) {
+          expect(y, `${template} ${size}`).toBeGreaterThan(h * 0.04);
+          expect(y, `${template} ${size}`).toBeLessThan(h - h * 0.04);
+        }
+        for (const m of svg.matchAll(/<(?:rect|image)[^>]*? x="(-?[\d.]+)"[^>]*? width="(\d+)"/g)) {
+          expect(Number(m[1])).toBeGreaterThanOrEqual(0);
+          expect(Number(m[1]) + Number(m[2])).toBeLessThanOrEqual(w);
+        }
+      }
+    }
+  });
+
+  it("sizes raster assets by aspect and enlarges them on hero", () => {
+    const icons = { "asset:penguin-game": { href: "data:image/png;base64,AAAA", aspect: 2 } };
+    const svg = renderBannerSvg({ ...defaultSpec("hero"), size: "square" }, icons);
+    const m = svg.match(/<image [^>]*width="(\d+)" height="(\d+)"/)!;
+    expect(Number(m[1]) / Number(m[2])).toBeCloseTo(2, 1);
+    expect(Number(m[1])).toBeGreaterThan(1080 * 0.4);
+  });
+
+  it("has no default accents and shows a badge only on levelup", () => {
+    for (const template of ["hero", "center", "alert", "levelup"] as const) expect(defaultSpec(template).accents).toEqual([]);
+    expect(renderBannerSvg(defaultSpec("levelup"))).toContain("Level 4 · 1,000 XP");
+    expect(renderBannerSvg(defaultSpec("hero"))).not.toContain("Level 4");
+  });
+
+  it("does not leave an orphan last word", () => {
+    const lines = balancedWrap("Learn the words you save", 14, 3);
+    expect(lines.at(-1)!.split(" ").length).toBeGreaterThan(1);
   });
 });
