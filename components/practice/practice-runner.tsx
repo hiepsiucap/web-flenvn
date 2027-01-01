@@ -1184,7 +1184,7 @@ export function PracticeRunner({
           <p>
             Target: {practiceMode === "custom" ? chosenCards.length : limit} word{(practiceMode === "custom" ? chosenCards.length : limit) === 1 ? "" : "s"} · Up to 100 XP per game
           </p>
-          <p>Every second costs 5 XP, so answer fast.</p>
+          <p>Faster answers earn more XP.</p>
         </div>
 
         {message ? (
