@@ -55,7 +55,7 @@ export function SentencePuzzle({
     <div className="grid gap-3">
       <div
         className={cn(
-          "relative mt-7 grid min-h-56 content-end overflow-visible rounded-3xl border border-dashed border-border bg-muted/30 px-4 pb-4 pt-20 transition-colors sm:px-6",
+          "relative mt-6 grid min-h-36 content-end overflow-visible rounded-3xl border border-dashed border-border bg-muted/30 px-3 pb-3 pt-12 transition-colors sm:mt-7 sm:min-h-56 sm:px-6 sm:pb-4 sm:pt-20",
           feedback?.result === "correct" &&
             "border-border bg-emerald-50/60 dark:bg-emerald-950/20",
           feedback?.result === "incorrect" &&
@@ -66,7 +66,7 @@ export function SentencePuzzle({
         <NextImage
           src={puzzlePenguin}
           alt=""
-          className="pointer-events-none absolute left-1/2 top-0 h-28 w-auto -translate-x-1/2 -translate-y-1/2 object-contain sm:h-32"
+          className="pointer-events-none absolute left-1/2 top-0 h-20 w-auto -translate-x-1/2 -translate-y-1/2 object-contain sm:h-32"
           aria-hidden="true"
         />
 
@@ -79,7 +79,7 @@ export function SentencePuzzle({
                 <button
                   key={token.id}
                   type="button"
-                  className={`min-h-12 w-24 rounded-2xl ${TOUCH_CONTROL} border border-border bg-background px-2 text-sm font-semibold text-foreground shadow-sm shadow-foreground/5 outline-none transition-shadow [@media(hover:hover)]:hover:shadow-md focus-visible:ring-3 focus-visible:ring-border focus-visible:ring-offset-2 disabled:pointer-events-none sm:w-28 sm:text-base`}
+                  className={`min-h-12 w-[4.5rem] rounded-2xl ${TOUCH_CONTROL} border border-border bg-background px-1 text-xs font-semibold text-foreground shadow-sm shadow-foreground/5 outline-none transition-shadow [@media(hover:hover)]:hover:shadow-md focus-visible:ring-3 focus-visible:ring-border focus-visible:ring-offset-2 disabled:pointer-events-none sm:w-28 sm:text-base`}
                   disabled={isLocked}
                   onClick={() =>
                     edit(selectedIds.filter((id) => id !== selectedToken.id))
@@ -91,7 +91,7 @@ export function SentencePuzzle({
               ) : (
                 <span
                   key={token.id}
-                  className="h-12 w-24 rounded-2xl border border-dashed border-border bg-background/55 px-2 sm:w-28"
+                  className="h-12 w-[4.5rem] rounded-2xl border border-dashed border-border bg-background/55 px-2 sm:w-28"
                   aria-hidden="true"
                 />
               );
@@ -119,7 +119,7 @@ export function SentencePuzzle({
         </div>
       </div>
 
-      <div className="flex min-h-24 flex-wrap content-center justify-center gap-3 py-1">
+      <div className="flex min-h-16 flex-wrap content-center justify-center gap-3 py-1">
         {availableTokens.map((token) => (
           <button
             key={token.id}

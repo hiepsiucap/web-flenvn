@@ -87,7 +87,7 @@ export function FloatingAiChat() {
           size="icon-lg"
           aria-label={open ? "Toggle AI chat" : "Open AI chat"}
           className={cn(
-            "fixed right-4 z-40 size-14 rounded-full border border-border shadow-lg shadow-foreground/10 sm:right-6 lg:bottom-6",
+            "fixed right-4 z-40 size-14 rounded-full [html[data-game-active]_&]:hidden border border-border shadow-lg shadow-foreground/10 sm:right-6 lg:bottom-6",
             aboveNavigation ? "bottom-[calc(5.5rem+env(safe-area-inset-bottom))]" : "bottom-[calc(1rem+env(safe-area-inset-bottom))]",
           )}
         >

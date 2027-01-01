@@ -1619,8 +1619,11 @@ function GameSurface() {
     const root = document.documentElement;
     const previous = root.style.overscrollBehaviorY;
     root.style.overscrollBehaviorY = "contain";
+    // Lets the floating AI-chat button hide itself while a round is on screen (it covers Check/Answer).
+    root.dataset.gameActive = "true";
     return () => {
       root.style.overscrollBehaviorY = previous;
+      delete root.dataset.gameActive;
     };
   }, []);
   return null;
