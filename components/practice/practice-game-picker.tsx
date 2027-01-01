@@ -147,6 +147,9 @@ export function PracticeGamePicker({
     >
       <DialogContent
         overlayClassName="bg-white/85 supports-backdrop-filter:backdrop-blur-xl"
+        // Pointer and touch opens must not auto-focus a tile: the browser then scrolls the
+        // sheet past its title, streak line and daily goal. Keyboard opens keep default focus.
+        initialFocus={(openType) => openType === "keyboard"}
         className="max-h-[90dvh] touch-manipulation select-none gap-7 overflow-y-auto overscroll-contain bg-transparent px-2 py-10 text-foreground shadow-none ring-0 [-webkit-tap-highlight-color:transparent] max-sm:inset-x-0 max-sm:top-auto max-sm:bottom-0 max-sm:left-0 max-sm:max-h-[85dvh] max-sm:max-w-none max-sm:translate-x-0 max-sm:translate-y-0 max-sm:rounded-b-none max-sm:rounded-t-3xl max-sm:bg-popover max-sm:pb-[calc(1.5rem+env(safe-area-inset-bottom))] max-sm:pt-8 max-sm:shadow-md max-sm:ring-1 sm:max-w-xl sm:px-6 [&_[data-slot=dialog-close]]:size-11 [&_[data-slot=dialog-close]]:text-foreground [&_[data-slot=dialog-close]]:[@media(hover:hover)]:hover:bg-muted/50"
       >
         <DialogHeader className="items-center gap-2 text-center">
