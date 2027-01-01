@@ -16,6 +16,9 @@ import {
   type ListeningGameType,
   type ListeningRound,
 } from "@/lib/listening";
+import { ComboBadge, CorrectBurst } from "@/components/game-fx";
+import { useAnswerFeedback, type AnswerFeedbackApi } from "./use-answer-feedback";
+import { cn } from "@/lib/utils";
 import { PracticeAudioPlayer } from "./practice-audio-player";
 
 const games: { type: ListeningGameType; name: string; description: string }[] =
@@ -45,10 +48,15 @@ function failure(error: unknown) {
 export function ListeningGame({
   cards,
   onClose,
+  fx: sharedFx,
 }: {
   cards: Flashcard[];
   onClose: () => void;
+  /** Optional: pass the runner's useAnswerFeedback() to share one combo. */
+  fx?: AnswerFeedbackApi;
 }) {
+  const ownFx = useAnswerFeedback();
+  const fx = sharedFx ?? ownFx;
   const [game, setGame] = useState<ListeningGameType>("quick-reply");
   const [difficulty, setDifficulty] = useState<ListeningDifficulty>("easy");
   const [challenge, setChallenge] = useState(false);
@@ -151,6 +159,7 @@ export function ListeningGame({
         throw new Error("Invalid feedback");
       if (controller.signal.aborted) return;
       setFeedback(result);
+      fx.record(result.correct ? "right" : "wrong");
       if (result.correct) setCorrectCount((value) => value + 1);
     } catch (error) {
       if (!controller.signal.aborted) setMessage(failure(error));
@@ -174,14 +183,15 @@ export function ListeningGame({
   const header = (
     <div className="flex items-center justify-between gap-3">
       <h1 className="text-xl font-bold">Listening</h1>
-      <Button variant="ghost" onClick={onClose}>
+      <ComboBadge combo={fx.combo} />
+      <Button variant="ghost" className="min-h-11" onClick={onClose}>
         Exit
       </Button>
     </div>
   );
   if (complete && round)
     return (
-      <section className="[&_[data-slot=button]:focus-visible]:border-border [&_[data-slot=button]:focus-visible]:ring-border [&_[data-slot=button]:focus-visible]:underline mx-auto grid w-full max-w-xl justify-items-center gap-5 py-10 text-center">
+      <section className="[&_[data-slot=button]]:touch-manipulation [&_[data-slot=button]:focus-visible]:border-border [&_[data-slot=button]:focus-visible]:ring-border [&_[data-slot=button]:focus-visible]:underline mx-auto grid w-full max-w-xl justify-items-center gap-5 py-10 text-center">
         <Icon icon={Trophy} className="size-16 text-primary" weight="duotone" />
         <h1 className="text-3xl font-bold">Listening round complete!</h1>
         <p className="text-4xl font-bold text-primary">
@@ -199,7 +209,7 @@ export function ListeningGame({
     );
   if (round && question)
     return (
-      <section className="[&_[data-slot=button]:focus-visible]:border-border [&_[data-slot=button]:focus-visible]:ring-border [&_[data-slot=button]:focus-visible]:underline mx-auto grid w-full max-w-xl gap-5 py-4">
+      <section className="[&_[data-slot=button]]:touch-manipulation [&_[data-slot=button]:focus-visible]:border-border [&_[data-slot=button]:focus-visible]:ring-border [&_[data-slot=button]:focus-visible]:underline mx-auto grid w-full max-w-xl gap-5 py-4">
         {header}
         <p className="text-center text-sm text-muted-foreground">
           Question {index + 1} of {round.questions.length}
@@ -257,7 +267,7 @@ export function ListeningGame({
               </div>
             )}
             {!feedback ? (
-              <Button type="submit" disabled={busy || !heard || !answer.trim()}>
+              <Button type="submit" className="min-h-12" disabled={busy || !heard || !answer.trim()}>
                 {busy ? "Checking…" : "Check answer"}
               </Button>
             ) : null}
@@ -268,7 +278,14 @@ export function ListeningGame({
             ) : null}
           </form>
           {feedback ? (
-            <div className="grid gap-3" aria-live="polite">
+            <div
+              className={cn(
+                "relative grid gap-3",
+                !feedback.correct && "gfx-mascot-oops",
+              )}
+              aria-live="polite"
+            >
+              {feedback.correct ? <CorrectBurst fxKey={fx.key} /> : null}
               <p className="font-semibold text-primary">
                 {feedback.correct ? "Nice work!" : "Keep practicing!"}
               </p>
@@ -292,9 +309,10 @@ export function ListeningGame({
             </p>
           ) : null}
         </div>
-        <div className="flex justify-end">
+        <div className="flex justify-end pb-[env(safe-area-inset-bottom)]">
           <Button
             variant={feedback ? "default" : "ghost"}
+            className="min-h-12 min-w-24"
             disabled={busy}
             onClick={next}
           >
@@ -308,7 +326,7 @@ export function ListeningGame({
       </section>
     );
   return (
-    <section className="[&_[data-slot=button]:focus-visible]:border-border [&_[data-slot=button]:focus-visible]:ring-border [&_[data-slot=button]:focus-visible]:underline mx-auto grid w-full max-w-xl gap-6 py-4">
+    <section className="[&_[data-slot=button]]:touch-manipulation [&_[data-slot=button]:focus-visible]:border-border [&_[data-slot=button]:focus-visible]:ring-border [&_[data-slot=button]:focus-visible]:underline mx-auto grid w-full max-w-xl gap-6 py-4">
       {header}
       <div className="grid justify-items-center gap-2 text-center">
         <Icon

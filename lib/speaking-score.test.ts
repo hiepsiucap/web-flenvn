@@ -20,3 +20,13 @@ describe("spoken word accuracy", () => {
     expect(scoreSpokenWords("", "hello")).toBe(0);
   });
 });
+
+describe("isSpeakingPass", () => {
+  it("passes at the threshold and above only", async () => {
+    const { isSpeakingPass, SPEAKING_PASS_SCORE } = await import("./speaking-score");
+    expect(isSpeakingPass(SPEAKING_PASS_SCORE)).toBe(true);
+    expect(isSpeakingPass(100)).toBe(true);
+    expect(isSpeakingPass(SPEAKING_PASS_SCORE - 1)).toBe(false);
+    expect(isSpeakingPass(0)).toBe(false);
+  });
+});

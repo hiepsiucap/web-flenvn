@@ -1,0 +1,112 @@
+/* Game feedback animations. Transform/opacity only; all disabled for reduced motion. */
+
+@keyframes gfx-ring {
+  0% { opacity: 0.9; transform: scale(0.4); }
+  100% { opacity: 0; transform: scale(1.9); }
+}
+@keyframes gfx-ray {
+  0% { opacity: 0; transform: rotate(var(--a)) translateY(-14px) scaleY(0.3); }
+  25% { opacity: 1; }
+  100% { opacity: 0; transform: rotate(var(--a)) translateY(-38px) scaleY(1); }
+}
+@keyframes gfx-xp-float {
+  0% { opacity: 0; transform: translateY(8px) scale(0.7); }
+  20% { opacity: 1; transform: translateY(-4px) scale(1.15); }
+  70% { opacity: 1; transform: translateY(-26px) scale(1); }
+  100% { opacity: 0; transform: translateY(-40px) scale(0.95); }
+}
+@keyframes gfx-flame-flicker {
+  0%, 100% { transform: scale(1, 1) rotate(-2deg); }
+  30% { transform: scale(0.93, 1.1) rotate(3deg); }
+  60% { transform: scale(1.06, 0.95) rotate(-4deg); }
+}
+@keyframes gfx-flame-inner {
+  0%, 100% { transform: scale(1) translateY(0); }
+  50% { transform: scale(0.86, 1.14) translateY(-1px); }
+}
+@keyframes gfx-star-pop {
+  0% { opacity: 0; transform: scale(0) rotate(-40deg); }
+  60% { opacity: 1; transform: scale(1.3) rotate(8deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0); }
+}
+@keyframes gfx-star-idle {
+  0%, 100% { transform: scale(1) rotate(0); }
+  50% { transform: scale(1.07) rotate(4deg); }
+}
+@keyframes gfx-mascot-idle {
+  0%, 100% { transform: translateY(0) rotate(-1deg); }
+  50% { transform: translateY(-4px) rotate(1deg); }
+}
+@keyframes gfx-mascot-cheer {
+  0% { transform: translateY(0) scale(1, 1); }
+  15% { transform: translateY(0) scale(1.1, 0.88); }
+  40% { transform: translateY(-22px) scale(0.94, 1.1) rotate(-6deg); }
+  60% { transform: translateY(-22px) scale(0.96, 1.08) rotate(6deg); }
+  80% { transform: translateY(0) scale(1.08, 0.92); }
+  100% { transform: translateY(0) scale(1, 1); }
+}
+@keyframes gfx-mascot-oops {
+  0%, 100% { transform: translateX(0) rotate(0); }
+  15% { transform: translateX(-6px) rotate(-5deg); }
+  35% { transform: translateX(6px) rotate(5deg); }
+  55% { transform: translateX(-4px) rotate(-3deg); }
+  75% { transform: translateX(3px) rotate(2deg); }
+}
+@keyframes gfx-combo-pop {
+  0% { transform: scale(0.7); }
+  55% { transform: scale(1.22); }
+  100% { transform: scale(1); }
+}
+@keyframes gfx-shine {
+  0% { transform: translateX(-120%) skewX(-18deg); }
+  100% { transform: translateX(260%) skewX(-18deg); }
+}
+@keyframes gfx-banner-in {
+  0% { opacity: 0; transform: translateY(18px) scale(0.85); }
+  60% { opacity: 1; transform: translateY(-4px) scale(1.04); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes gfx-confetti {
+  0% { opacity: 1; transform: translate(0, 0) rotate(0); }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--r)); }
+}
+@keyframes gfx-bar-fill {
+  from { transform: scaleX(var(--from, 0)); }
+  to { transform: scaleX(var(--to, 1)); }
+}
+
+.gfx-ring { animation: gfx-ring 520ms var(--ease-motion-out, ease-out) both; }
+.gfx-ray { animation: gfx-ray 520ms var(--ease-motion-out, ease-out) both; }
+.gfx-xp { animation: gfx-xp-float 1100ms var(--ease-motion-out, ease-out) both; }
+.gfx-flame { transform-origin: 50% 90%; animation: gfx-flame-flicker 900ms ease-in-out infinite; }
+.gfx-flame-inner { transform-origin: 50% 90%; animation: gfx-flame-inner 600ms ease-in-out infinite; }
+.gfx-star { animation: gfx-star-pop 420ms var(--ease-motion-spring, ease-out) both; }
+.gfx-star-idle { animation: gfx-star-idle 1800ms ease-in-out infinite; }
+.gfx-mascot-idle { animation: gfx-mascot-idle 2400ms ease-in-out infinite; }
+.gfx-mascot-cheer { transform-origin: 50% 100%; animation: gfx-mascot-cheer 900ms var(--ease-motion-out, ease-out) both; }
+/* -b is an identical twin: swapping between them restarts the animation without remounting (keeps input focus) */
+.gfx-mascot-oops, .gfx-mascot-oops-b { animation: gfx-mascot-oops 520ms ease-in-out both; }
+.gfx-combo { animation: gfx-combo-pop 360ms var(--ease-motion-spring, ease-out) both; }
+.gfx-shine::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 35%;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.55), transparent);
+  animation: gfx-shine 1400ms ease-out 250ms both;
+}
+.gfx-banner { animation: gfx-banner-in 520ms var(--ease-motion-spring, ease-out) both; }
+.gfx-confetti { animation: gfx-confetti var(--dur, 1200ms) var(--ease-motion-out, ease-out) both; }
+.gfx-bar { transform-origin: left center; animation: gfx-bar-fill 700ms var(--ease-motion-out, ease-out) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .gfx-ring, .gfx-ray, .gfx-flame, .gfx-flame-inner, .gfx-star-idle, .gfx-mascot-idle,
+  .gfx-mascot-cheer, .gfx-mascot-oops, .gfx-mascot-oops-b, .gfx-combo, .gfx-confetti, .gfx-bar, .gfx-banner,
+  .gfx-star, .gfx-xp { animation: none; }
+  .gfx-ring, .gfx-ray, .gfx-confetti { display: none; }
+  .gfx-shine::after { display: none; }
+  /* End states: bar shows its final value, floating XP text is hidden. */
+  .gfx-bar { transform: scaleX(var(--to, 1)); }
+  .gfx-xp { display: none; }
+}

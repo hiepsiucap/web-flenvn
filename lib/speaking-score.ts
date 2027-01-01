@@ -17,3 +17,10 @@ export function scoreSpokenWords(target: string, transcript: string): number {
   }
   return Math.max(0, Math.round((1 - previous[heard.length] / expected.length) * 100));
 }
+
+/** Minimum word accuracy (percent) that counts as a "right" spoken answer for game feedback. */
+export const SPEAKING_PASS_SCORE = 80;
+
+export function isSpeakingPass(score: number): boolean {
+  return score >= SPEAKING_PASS_SCORE;
+}

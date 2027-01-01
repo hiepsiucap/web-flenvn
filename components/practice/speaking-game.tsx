@@ -7,7 +7,11 @@ import { Icon } from "@/components/ui/icon";
 import type { Flashcard } from "@/lib/dashboard-data";
 import { http } from "@/lib/http";
 import { unwrapListening } from "@/lib/listening";
-import { scoreSpokenWords } from "@/lib/speaking-score";
+import { isSpeakingPass, scoreSpokenWords } from "@/lib/speaking-score";
+import { ComboBadge, CorrectBurst } from "@/components/game-fx";
+import { useAnswerFeedback, type AnswerFeedbackApi } from "./use-answer-feedback";
+import { isMicBlocked, micStatusLabel } from "@/lib/mobile-game";
+import { cn } from "@/lib/utils";
 
 type SpeechResult = { isFinal: boolean; 0: { transcript: string } };
 type Recognition = {
@@ -50,10 +54,15 @@ const speechErrors: Record<string, string> = {
 export function SpeakingGame({
   cards,
   onClose,
+  fx: sharedFx,
 }: {
   cards: Flashcard[];
   onClose: () => void;
+  /** Optional: pass the runner's useAnswerFeedback() to share one combo. */
+  fx?: AnswerFeedbackApi;
 }) {
+  const ownFx = useAnswerFeedback();
+  const fx = sharedFx ?? ownFx;
   const canRecognize = useSyncExternalStore(subscribe, supported, () => false);
   const [index, setIndex] = useState(0);
   const [status, setStatus] = useState<
@@ -64,6 +73,8 @@ export function SpeakingGame({
   const [bestScores, setBestScores] = useState<Record<string, number>>({});
   const [message, setMessage] = useState("");
   const [complete, setComplete] = useState(false);
+  const [micBlocked, setMicBlocked] = useState(false);
+  const statusRef = useRef<"idle" | "starting" | "listening" | "processing">("idle");
   const recognitionRef = useRef<Recognition | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -105,6 +116,10 @@ export function SpeakingGame({
   }
 
   useEffect(() => {
+    statusRef.current = status;
+  }, [status]);
+
+  useEffect(() => {
     const stopWhenHidden = () => {
       if (document.hidden) {
         releaseMicrophone();
@@ -112,9 +127,23 @@ export function SpeakingGame({
         setStatus("idle");
       }
     };
+    // Never leave the mic on: also release on pagehide, and on blur while recording
+    // (blur is ignored while "starting" because the permission prompt blurs the page).
+    const stopOnLeave = () => {
+      releaseMicrophone();
+      stopAudio();
+      setStatus("idle");
+    };
+    const stopOnBlur = () => {
+      if (statusRef.current === "listening") stopOnLeave();
+    };
     document.addEventListener("visibilitychange", stopWhenHidden);
+    window.addEventListener("pagehide", stopOnLeave);
+    window.addEventListener("blur", stopOnBlur);
     return () => {
       document.removeEventListener("visibilitychange", stopWhenHidden);
+      window.removeEventListener("pagehide", stopOnLeave);
+      window.removeEventListener("blur", stopOnBlur);
       releaseMicrophone();
       stopAudio();
     };
@@ -168,6 +197,7 @@ export function SpeakingGame({
     setTranscript("");
     setScore(null);
     setMessage("");
+    setMicBlocked(false);
     setStatus("starting");
     try {
       const recognition = new Constructor();
@@ -193,6 +223,7 @@ export function SpeakingGame({
         } else {
           const accuracy = scoreSpokenWords(sentence, heard);
           setScore(accuracy);
+          fx.record(isSpeakingPass(accuracy) ? "right" : "wrong");
           setBestScores((scores) => ({
             ...scores,
             [card.id]: Math.max(scores[card.id] ?? 0, accuracy),
@@ -203,6 +234,7 @@ export function SpeakingGame({
       };
       recognition.onerror = (event) => {
         if (recognitionRef.current !== recognition) return;
+        if (isMicBlocked(event.error)) setMicBlocked(true);
         setMessage(
           speechErrors[event.error] ??
             "Speech recognition stopped. Please try again.",
@@ -249,7 +281,7 @@ export function SpeakingGame({
       scores.reduce((sum, value) => sum + value, 0) / cards.length,
     );
     return (
-      <section className="[&_[data-slot=button]:focus-visible]:border-border [&_[data-slot=button]:focus-visible]:ring-border [&_[data-slot=button]:focus-visible]:underline mx-auto grid w-full max-w-lg justify-items-center gap-5 py-12 text-center">
+      <section className="[&_[data-slot=button]]:touch-manipulation [&_[data-slot=button]:focus-visible]:border-border [&_[data-slot=button]:focus-visible]:ring-border [&_[data-slot=button]:focus-visible]:underline mx-auto grid w-full max-w-lg justify-items-center gap-5 py-12 text-center">
         <Icon icon={Trophy} className="size-16 text-primary" weight="duotone" />
         <h1 className="text-3xl font-bold">Speaking round complete!</h1>
         <p className="text-4xl font-bold text-primary">{average}%</p>
@@ -265,9 +297,10 @@ export function SpeakingGame({
   }
 
   return (
-    <section className="[&_[data-slot=button]:focus-visible]:border-border [&_[data-slot=button]:focus-visible]:ring-border [&_[data-slot=button]:focus-visible]:underline mx-auto grid w-full max-w-lg gap-6 py-4">
+    <section className="[&_[data-slot=button]]:touch-manipulation [&_[data-slot=button]:focus-visible]:border-border [&_[data-slot=button]:focus-visible]:ring-border [&_[data-slot=button]:focus-visible]:underline mx-auto grid w-full max-w-lg gap-6 py-4">
       <div className="flex items-center justify-between gap-3">
         <h1 className="text-xl font-bold">Say it</h1>
+        <ComboBadge combo={fx.combo} />
         <Button variant="ghost" onClick={onClose}>
           Exit
         </Button>
@@ -300,6 +333,7 @@ export function SpeakingGame({
         ) : null}
         <Button
           variant="ghost"
+          className="min-h-12"
           disabled={busy || audioLoading}
           onClick={() => void listen()}
         >
@@ -335,23 +369,24 @@ export function SpeakingGame({
           />
         </Button>
         <p role="status" className="min-h-5 text-sm text-muted-foreground">
-          {status === "starting"
-            ? "Allow microphone access…"
-            : status === "listening"
-              ? "Listening… tap to finish"
-              : status === "processing"
-                ? "Checking your words…"
-                : score === null
-                  ? "Tap to speak"
-                  : "Tap to try again"}
+          {micStatusLabel(status, score !== null)}
         </p>
         {!canRecognize ? (
           <p className="text-sm text-muted-foreground">
             Speech recognition isn’t available here. Use a browser with speech
-            recognition on HTTPS.
+            recognition on HTTPS, or tap Skip to continue.
           </p>
         ) : null}
-        <div className="grid min-h-24 content-center gap-2" aria-live="polite">
+        <div
+          className={cn(
+            "relative grid min-h-24 content-center gap-2",
+            score !== null && !isSpeakingPass(score) && "gfx-mascot-oops",
+          )}
+          aria-live="polite"
+        >
+          {score !== null && isSpeakingPass(score) ? (
+            <CorrectBurst fxKey={fx.key} />
+          ) : null}
           {transcript ? (
             <p className="break-words text-sm">Heard: “{transcript}”</p>
           ) : null}
@@ -367,6 +402,7 @@ export function SpeakingGame({
           {message ? (
             <p role="alert" className="text-sm text-muted-foreground">
               {message}
+              {micBlocked ? " You can tap Skip to continue without it." : ""}
             </p>
           ) : null}
         </div>
@@ -375,11 +411,11 @@ export function SpeakingGame({
           audio to its speech service.
         </p>
       </div>
-      <div className="flex justify-end gap-3">
-        <Button variant="ghost" onClick={next}>
+      <div className="flex justify-end gap-3 pb-[env(safe-area-inset-bottom)]">
+        <Button variant="ghost" className="min-h-12" onClick={next}>
           Skip
         </Button>
-        <Button disabled={score === null || busy} onClick={next}>
+        <Button className="min-h-12" disabled={score === null || busy} onClick={next}>
           {index + 1 === cards.length ? "Finish" : "Next"}
         </Button>
       </div>

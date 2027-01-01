@@ -34,6 +34,9 @@ import { ListeningGame } from "@/components/practice/listening-game";
 import { SpeakingGame } from "@/components/practice/speaking-game";
 import { PracticeGamePicker } from "@/components/practice/practice-game-picker";
 import { PracticeWordPicker } from "@/components/practice/practice-word-picker";
+import { finishFeedback, useAnswerFeedback } from "@/components/practice/use-answer-feedback";
+import { addProgress, isGoalMet, readProgress } from "@/lib/daily-goal";
+import { ComboBadge, ConfettiBurst, CorrectBurst, StarBurst, XpFloat } from "@/components/game-fx";
 import { PracticeEnergyProgress } from "@/components/practice/practice-energy-progress";
 import { SentencePuzzle } from "@/components/practice/sentence-puzzle";
 import { StreakCompletionDialog } from "@/components/streak/streak-completion-dialog";
@@ -60,6 +63,7 @@ import {
   blankWord,
   calculateGameScore,
   calculateQuality,
+  getStarRating,
   createPracticeGames,
   selectPracticeCards,
   GAME_TIME_LIMIT_MS,
@@ -79,6 +83,8 @@ type PracticeStep = {
 type PracticeSummary = {
   totalGames: number;
   correctGames: number;
+  /** Distinct flashcards with at least one correct game (drives the daily goal). */
+  correctWords: number;
   skippedGames: number;
   score: number;
   accuracy: number;
@@ -179,6 +185,7 @@ export function PracticeRunner({
   const [timeLeftMs, setTimeLeftMs] = useState(GAME_TIME_LIMIT_MS);
   const [results, setResults] = useState<Record<string, PracticeGameResult[]>>({});
   const [summary, setSummary] = useState<PracticeSummary | null>(null);
+  const [goalJustMet, setGoalJustMet] = useState(false);
   const [reviewCards, setReviewCards] = useState<Flashcard[]>([]);
   const [reviewIndex, setReviewIndex] = useState(0);
   const [reviewSteps, setReviewSteps] = useState<PracticeStep[]>([]);
@@ -189,9 +196,11 @@ export function PracticeRunner({
   const [progressTransition, setProgressTransition] =
     useState<ProgressTransition | null>(null);
   const [streakCompletion, setStreakCompletion] = useState<StreakProgress | null>(null);
+  const fx = useAnswerFeedback();
+  const resetFx = fx.reset;
   const answerLockedRef = useRef(false);
   const answerInputRef = useRef<HTMLInputElement>(null);
-  const submitAnswerRef = useRef<(value: string, skipped?: boolean) => void>(() => {});
+  const submitAnswerRef = useRef<(value: string, skipped?: boolean, timedOut?: boolean) => void>(() => {});
   const profileBeforeRef = useRef<UserProfile | null>(null);
   const current = steps[index];
   const progress = steps.length ? Math.round(((index + 1) / steps.length) * 100) : 0;
@@ -232,7 +241,7 @@ export function PracticeRunner({
 
       if (nextTimeLeft <= 0) {
         window.clearInterval(interval);
-        submitAnswerRef.current("", true);
+        submitAnswerRef.current("", true, true);
       }
     }, 100);
 
@@ -364,13 +373,14 @@ export function PracticeRunner({
     setIndex(0);
     setAnswer("");
     setAnswerFeedback(null);
+    resetFx();
     answerLockedRef.current = false;
     setResults({});
     setSummary(null);
     setStartedAt(getNow());
     setRunStartedAt(getNow());
     setTimeLeftMs(GAME_TIME_LIMIT_MS);
-  }, [reviewSteps]);
+  }, [reviewSteps, resetFx]);
 
   const closeReviewPhase = useCallback(function closeReviewPhase() {
     setReviewCards([]);
@@ -463,6 +473,8 @@ export function PracticeRunner({
     }
 
     toast.success("Practice saved");
+    const goalBefore = isGoalMet(readProgress());
+    setGoalJustMet(!goalBefore && isGoalMet(addProgress(nextSummary.correctWords)));
     setSteps([]);
     setIndex(0);
     setSummary(nextSummary);
@@ -471,7 +483,8 @@ export function PracticeRunner({
     notifyClientDataChanged();
   }
 
-  async function submitAnswer(value: string, skipped = false) {
+  // A manual skip keeps the combo; letting the timer run out counts as a miss.
+  async function submitAnswer(value: string, skipped = false, timedOut = false) {
     if (!current || answerLockedRef.current) return;
 
     const correct =
@@ -491,6 +504,7 @@ export function PracticeRunner({
       responseTime,
       score: correct ? calculateGameScore(responseTime) : 0,
     };
+    fx.record(skipped && !timedOut ? "skipped" : correct ? "right" : "wrong", result.score);
     const nextResults = {
       ...results,
       [current.card.id]: [...(results[current.card.id] ?? []), result],
@@ -561,6 +575,7 @@ export function PracticeRunner({
   useEffect(() => {
     if (summary) {
       playGameSound("complete");
+      finishFeedback();
     }
   }, [summary]);
 
@@ -627,10 +642,11 @@ export function PracticeRunner({
     reviewIndex,
   ]);
 
-  if (listeningCards.length) return <ListeningGame cards={listeningCards} onClose={() => setListeningCards([])} />;
-  if (speakingCards.length) return <SpeakingGame cards={speakingCards} onClose={() => setSpeakingCards([])} />;
+  if (listeningCards.length) return <ListeningGame fx={fx} cards={listeningCards} onClose={() => setListeningCards([])} />;
+  if (speakingCards.length) return <SpeakingGame fx={fx} cards={speakingCards} onClose={() => setSpeakingCards([])} />;
 
   if (summary) {
+    const stars = getStarRating(summary.accuracy);
     return (
       <>
         {streakCompletion ? (
@@ -645,6 +661,8 @@ export function PracticeRunner({
         <div className="mx-auto grid w-full max-w-4xl gap-4">
         <section className="relative overflow-hidden rounded-3xl border border-border bg-card px-6 py-10 shadow-sm sm:px-8 sm:py-12">
           <Confetti />
+          {stars >= 2 ? <ConfettiBurst fxKey="summary" /> : null}
+          {goalJustMet ? <ConfettiBurst fxKey="daily-goal" /> : null}
           <div className="relative z-10 grid items-center gap-y-14 md:grid-cols-[minmax(12rem,0.7fr)_minmax(0,1.3fr)] md:gap-x-12 lg:gap-x-16">
             <div className="grid justify-items-center gap-7">
               <NextImage
@@ -653,6 +671,7 @@ export function PracticeRunner({
                 className="h-auto w-full max-w-60 object-contain"
                 priority
               />
+              <StarBurst earned={stars} fxKey="summary" size={32} />
               <div className="inline-flex min-h-9 items-center gap-2 rounded-xl border border-border px-3 text-xs font-medium text-muted-foreground">
                 <Icon icon={CaretRight} className="text-primary" weight="bold" />
                 {summary.skippedGames
@@ -684,7 +703,7 @@ export function PracticeRunner({
               <div className="flex justify-center md:justify-end">
                 <Button
                   type="button"
-                  className="h-10 w-full rounded-xl px-6 sm:w-auto"
+                  className="h-11 w-full rounded-xl px-6 sm:w-auto"
                   onClick={() => setSummary(null)}
                 >
                   <Icon icon={Play} weight="fill" />
@@ -772,7 +791,7 @@ export function PracticeRunner({
             type="button"
             variant="outline"
             size="sm"
-            className="rounded-xl"
+            className="h-11 min-w-11 rounded-xl px-4"
             onClick={closeReviewPhase}
           >
             <Icon icon={X} />
@@ -784,7 +803,7 @@ export function PracticeRunner({
               type="button"
               variant="outline"
               size="sm"
-              className="rounded-xl"
+              className="h-11 min-w-11 rounded-xl px-4"
               disabled={reviewIndex === 0}
               onClick={goToPreviousReviewCard}
             >
@@ -795,7 +814,7 @@ export function PracticeRunner({
               <Button
                 type="button"
                 size="sm"
-                className="rounded-xl"
+                className="h-11 min-w-11 rounded-xl px-4"
                 onClick={goToNextReviewCard}
               >
                 Next
@@ -805,7 +824,7 @@ export function PracticeRunner({
               <Button
                 type="button"
                 size="sm"
-                className="rounded-xl"
+                className="h-11 min-w-11 rounded-xl px-4"
                 onClick={startGameFromReview}
               >
                 <Icon icon={Play} />
@@ -820,7 +839,8 @@ export function PracticeRunner({
 
   if (current) {
     return (
-      <div className="mx-auto grid w-full max-w-4xl gap-3">
+      <div className="mx-auto grid w-full max-w-4xl touch-manipulation select-none gap-3 pb-[calc(env(safe-area-inset-bottom)+var(--mobile-keyboard-inset,0px))] [-webkit-tap-highlight-color:transparent] [&_input]:select-text">
+        <GameSurface />
         <section className="grid gap-2 rounded-3xl bg-card px-4 py-3 shadow-sm shadow-foreground/5 ring-1 ring-border sm:px-5">
           <div className="flex items-center justify-between gap-4 text-sm font-bold">
             <span className="inline-flex min-w-0 items-center gap-2 text-primary">
@@ -838,6 +858,7 @@ export function PracticeRunner({
                 />
                 {liveScore} XP
               </span>
+              <ComboBadge combo={fx.combo} />
               <span className="inline-flex items-center gap-1.5 text-muted-foreground">
                 <Icon
                   icon={Clock3}
@@ -892,7 +913,15 @@ export function PracticeRunner({
                 <div className="grid h-56 min-w-0 place-items-center overflow-hidden rounded-2xl">
                   <PromptView card={current.card} game={current.game} prompt={prompt} />
                 </div>
-                <div className="grid h-32 content-center">
+                <div
+                  className={cn("relative grid h-32 content-center", fx.lastResult === "wrong" && answerFeedback?.result === "incorrect" && (fx.key % 2 === 0 ? "gfx-mascot-oops" : "gfx-mascot-oops-b"))}
+                >
+                  {fx.lastResult === "right" && answerFeedback?.result === "correct" ? (
+                    <>
+                      <CorrectBurst fxKey={fx.key} />
+                      <XpFloat amount={fx.xp} fxKey={fx.key} className="absolute right-2 top-0 z-10" />
+                    </>
+                  ) : null}
                   {current.game.mechanism === "quiz" ? (
                 <div className="grid grid-cols-2 gap-3">
                   {current.game.choices?.map((choice) => (
@@ -901,7 +930,7 @@ export function PracticeRunner({
                       type="button"
                       variant="outline"
                       className={cn(
-                        "h-14 min-w-0 justify-start rounded-2xl px-4 text-left text-sm transition-colors sm:text-base",
+                        "h-14 min-h-11 min-w-0 justify-start rounded-2xl px-4 text-left text-sm transition-colors sm:text-base",
                         answerFeedback &&
                           isCorrectAnswer(choice, answerFeedback.correctAnswer) &&
                           "border-border bg-emerald-50 text-emerald-700 focus-visible:border-border disabled:opacity-100 dark:border-border dark:bg-emerald-950/30 dark:text-emerald-300",
@@ -918,7 +947,7 @@ export function PracticeRunner({
                 </div>
                   ) : (
                 <Form
-                  className="grid grid-cols-[minmax(0,1fr)_auto] gap-2"
+                  className="grid scroll-mb-6 grid-cols-[minmax(0,1fr)_auto] gap-2"
                   onSubmit={(event) => {
                     event.preventDefault();
                     submitAnswer(answer);
@@ -945,6 +974,13 @@ export function PracticeRunner({
                         }
                       }}
                       autoFocus
+                      type="text"
+                      inputMode="text"
+                      enterKeyHint="done"
+                      autoCapitalize="none"
+                      autoCorrect="off"
+                      autoComplete="off"
+                      spellCheck={false}
                       placeholder="Type your answer"
                       aria-invalid={answerFeedback?.result === "incorrect"}
                       aria-describedby={
@@ -987,12 +1023,12 @@ export function PracticeRunner({
               </>
             )}
             {current.game.mechanism !== "puzzle" ? (
-            <div className="flex h-9 items-center justify-between gap-2">
+            <div className="flex min-h-11 items-center justify-between gap-2">
               <Button
                 type="button"
                 variant="outline"
                 size="sm"
-                className="rounded-xl"
+                className="h-11 min-w-11 rounded-xl px-4"
                 disabled={isSubmitting}
                 onClick={() => submitAnswer("", true)}
               >
@@ -1221,12 +1257,12 @@ function ReviewFlipCard({
       ) : null}
       <button
         type="button"
-        className="group grid min-h-[420px] w-full max-w-md justify-self-center rounded-2xl text-left outline-none [perspective:1200px] focus-visible:ring-3 focus-visible:ring-border focus-visible:ring-offset-2 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+        className="group grid min-h-[min(420px,60dvh)] w-full touch-manipulation [-webkit-tap-highlight-color:transparent] max-w-md justify-self-center rounded-2xl text-left outline-none [perspective:1200px] focus-visible:ring-3 focus-visible:ring-border focus-visible:ring-offset-2 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         onClick={onFlip}
       >
         <div
           className={cn(
-            "relative size-full min-h-[420px] rounded-2xl transition-transform duration-500 [animation:flashcard-pull_2.4s_ease-in-out_infinite] [transform-style:preserve-3d] group-hover:[animation-play-state:paused]",
+            "relative size-full min-h-[min(420px,60dvh)] rounded-2xl transition-transform duration-500 [animation:flashcard-pull_2.4s_ease-in-out_infinite] [transform-style:preserve-3d] [@media(hover:hover)]:group-hover:[animation-play-state:paused]",
             flipped && "[transform:rotateY(180deg)]"
           )}
         >
@@ -1399,6 +1435,9 @@ function Confetti() {
 function summarizeResults(results: Record<string, PracticeGameResult[]>): PracticeSummary {
   const games = Object.values(results).flat();
   const correctGames = games.filter((game) => game.result === "correct").length;
+  const correctWords = Object.values(results).filter((list) =>
+    list.some((game) => game.result === "correct"),
+  ).length;
   const skippedGames = games.filter((game) => game.result === "skipped").length;
   const score = games.reduce((total, game) => total + game.score, 0);
   const accuracy = games.length ? Math.round((correctGames / games.length) * 100) : 0;
@@ -1406,6 +1445,7 @@ function summarizeResults(results: Record<string, PracticeGameResult[]>): Practi
   return {
     totalGames: games.length,
     correctGames,
+    correctWords,
     skippedGames,
     score,
     accuracy,
@@ -1564,4 +1604,17 @@ function preloadRankBadge(transition: ProgressTransition) {
     image.onerror = finish;
     image.src = transition.currentRank.imageUrl;
   });
+}
+
+/** Stops pull-to-refresh and rubber-banding from firing mid-round. */
+function GameSurface() {
+  useEffect(() => {
+    const root = document.documentElement;
+    const previous = root.style.overscrollBehaviorY;
+    root.style.overscrollBehaviorY = "contain";
+    return () => {
+      root.style.overscrollBehaviorY = previous;
+    };
+  }, []);
+  return null;
 }

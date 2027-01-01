@@ -3,6 +3,11 @@ import { useEffect, useRef, useState } from "react";
 import { Play, Stop, SpeakerHigh } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
+import {
+  isPlayInterrupted,
+  playbackFailureMessage,
+  TOUCH_CONTROL,
+} from "@/lib/mobile-game";
 
 export function PracticeAudioPlayer({
   urls,
@@ -49,10 +54,10 @@ export function PracticeAudioPlayer({
     audio.playbackRate = challenge ? 1 : rate;
     try {
       await audio.play();
-    } catch {
-      if (playToken.current.value === token) {
+    } catch (error) {
+      if (playToken.current.value === token && !isPlayInterrupted(error)) {
         setPlaying(false);
-        setMessage("Audio couldn’t play. Please try again.");
+        setMessage(playbackFailureMessage(error));
       }
     }
   }
@@ -79,7 +84,7 @@ export function PracticeAudioPlayer({
         }}
       />
       <Button
-        className="size-20 focus-visible:border-border focus-visible:ring-border focus-visible:ring-offset-2"
+        className={`size-20 ${TOUCH_CONTROL} focus-visible:border-border focus-visible:ring-border focus-visible:ring-offset-2`}
         disabled={challenge && heard}
         aria-label={
           playing ? "Stop audio" : heard ? "Replay recording" : "Play recording"
@@ -102,6 +107,7 @@ export function PracticeAudioPlayer({
           <Button
             size="sm"
             variant="ghost"
+            className={`min-h-11 px-3 ${TOUCH_CONTROL}`}
             aria-label={rate === 1 ? "Use slower audio" : "Use normal speed"}
             onClick={() => {
               const next = rate === 1 ? 0.75 : 1;
@@ -113,11 +119,9 @@ export function PracticeAudioPlayer({
           </Button>
         )}
       </div>
-      {message ? (
-        <p role="alert" className="text-sm text-muted-foreground">
-          {message}
-        </p>
-      ) : null}
+      <p role="alert" className="min-h-5 text-center text-sm text-muted-foreground">
+        {message}
+      </p>
     </div>
   );
 }
