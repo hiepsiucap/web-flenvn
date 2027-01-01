@@ -96,6 +96,7 @@ type AnswerFeedback = {
   correctAnswer: string;
   score: number;
   canRetry?: boolean;
+  timedOut?: boolean;
 };
 
 const ANSWER_FEEDBACK_MS = 1400;
@@ -536,6 +537,7 @@ export function PracticeRunner({
       selectedAnswer: value,
       correctAnswer: current.game.answer,
       score: result.score,
+      timedOut,
     });
 
     await new Promise<void>((resolve) => {
@@ -1040,7 +1042,7 @@ export function PracticeRunner({
                   key={`${current.game.id}-${answerFeedback.result}`}
                   role="status"
                   className={cn(
-                    "max-w-[72%] truncate text-right text-xs font-semibold animate-[score-pop_350ms_ease-out] motion-reduce:animate-none",
+                    "min-w-0 max-w-[72%] truncate text-right text-xs font-semibold animate-[score-pop_350ms_ease-out] motion-reduce:animate-none",
                     answerFeedback.result === "correct"
                       ? "text-emerald-600 dark:text-emerald-300"
                       : answerFeedback.result === "incorrect"
@@ -1052,14 +1054,14 @@ export function PracticeRunner({
                       ? "Wrong. Try again."
                       : answerFeedback.result === "correct"
                       ? `Correct! +${answerFeedback.score} XP`
-                      : `${answerFeedback.result === "skipped" ? "Skipped" : "Not quite"}. Correct answer: ${answerFeedback.correctAnswer}`
+                      : `${feedbackLabel(answerFeedback)}. Correct answer: ${answerFeedback.correctAnswer}`
                   }
                 >
                   {answerFeedback.canRetry
                     ? "Wrong - Try again"
                     : answerFeedback.result === "correct"
                     ? `Correct! +${answerFeedback.score} XP`
-                    : `${answerFeedback.result === "skipped" ? "Skipped" : "Not quite"} - Answer: ${answerFeedback.correctAnswer}`}
+                    : `${feedbackLabel(answerFeedback)} - Answer: ${answerFeedback.correctAnswer}`}
                 </p>
               ) : (
                 <p className="text-xs text-muted-foreground">{totalCorrect} correct</p>
@@ -1430,6 +1432,11 @@ function Confetti() {
       ))}
     </div>
   );
+}
+
+function feedbackLabel(feedback: AnswerFeedback) {
+  if (feedback.result !== "skipped") return "Not quite";
+  return feedback.timedOut ? "Time's up" : "Skipped";
 }
 
 function summarizeResults(results: Record<string, PracticeGameResult[]>): PracticeSummary {
